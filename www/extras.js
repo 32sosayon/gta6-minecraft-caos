@@ -57,13 +57,26 @@ const THEMES={
   pal:['#ff6ec7','#7df9ff','#b967ff','#ffd1f0','#6fffe9','#ff9bd8','#9b7bff','#e8f7ff','#ff4fa3'],gr:[1.1,.8,1.2],leaf:0x1fe0a8,w0:'#ff4fd0',w1:'#4ff0ff',h:(i,j)=>2+Math.floor(Math.pow(hsx(i>>1,j>>1),1.2)*7+dist18(i,j)*7),night:0},
  desierto:{n:'Desierto del Sol',d:'Barrios bajos, polvo, cielo azul y sol fuerte.',hor:[.95,.8,.55],mid:[.45,.62,.88],top:[.15,.35,.8],fog:0xe3b886,fd:.0095,sun:0xfff0c8,sunI:2.8,hem:0xffe0a0,hemI:.5,
   pal:['#d9b382','#c98f5a','#e8cfa0','#b87a4a','#f0dcb0','#a8845a','#d4a574','#e2c08a','#9a7b55'],gr:[1.25,1,.72],leaf:0x6a7a30,w0:'#ffd890',w1:'#a0d8ff',h:(i,j)=>hsx(i>>1,(j>>1)+4)<.3?0:1+Math.floor(Math.pow(hsx(i>>1,j>>1),2)*4+dist18(i,j)*2),night:0},
+ vicecity:{n:'Vice Beach 86 (estilo Vice City)',d:'Art déco pastel, playa, palmeras y neón ochentero.',hor:[1,.55,.45],mid:[.95,.4,.6],top:[.3,.2,.6],fog:0xf0a0b0,fd:.009,sun:0xffd0a0,sunI:2.6,hem:0xffc0d0,hemI:.55,tex:['vice','teal','vice'],
+  pal:['#ffffff','#ffd6e0','#c8f4ee','#fff2c8','#ffc8d8','#d8f0ff','#ffe0c0','#f0d8ff','#ffffff'],gr:[1.1,1,.9],leaf:0x2fae5a,w0:'#ff4fd0',w1:'#4ff0e0',h:(i,j)=>1+Math.floor(Math.pow(hsx(i>>1,j>>1),1.5)*5+dist18(i,j)*3),night:0},
+ sanandreas:{n:'Los Bloques (estilo San Andreas)',d:'Barrios de pandillas, sol naranja, ladrillo y desierto.',hor:[1,.7,.4],mid:[.6,.5,.45],top:[.25,.35,.6],fog:0xd8a070,fd:.009,sun:0xffd890,sunI:2.7,hem:0xffd8a0,hemI:.5,tex:['stucco','brick','sand'],
+  pal:['#ffffff','#f0e0c8','#e8d0b0','#ffffff','#f8e8d0','#e0c8a8','#ffffff','#f0d8b8','#e8e0d0'],gr:[1.15,1,.8],leaf:0x5a8a30,w0:'#ffd070',w1:'#a0d0ff',h:(i,j)=>hsx(i>>1,(j>>1)+4)<.15?0:1+Math.floor(Math.pow(hsx(i>>1,j>>1),2)*3+dist18(i,j)*6),night:0},
  bloques:{n:'Bloques (verde)',d:'Mundo de cubos: pasto, piedra y madera. Rompe y pon bloques.',hor:[.72,.86,1],mid:[.42,.67,1],top:[.2,.42,.92],fog:0xbcdcff,fd:.0075,sun:0xffffff,sunI:2.6,hem:0xcfe8ff,hemI:.55,
-  pal:['#5d9b3a','#7a7a7a','#8b5a2b','#6b8e3a','#9a9a9a','#a0703a','#4f8a2f','#b0b0b0','#7a5a30'],gr:[.75,1.3,.6],leaf:0x3d9a3a,w0:'#ffe9a0',w1:'#cfe8ff',h:(i,j)=>1+Math.floor(hsx(i>>1,(j>>1)+2)*3+(hsx(i,j)<.06?5:0)),night:0},
+  tex:['planks','stone','brick'],pal:['#ffffff','#f0f0f0','#e8e8e8','#6b8e3a','#9a9a9a','#a0703a','#4f8a2f','#b0b0b0','#7a5a30'],gr:[.75,1.3,.6],leaf:0x3d9a3a,w0:'#ffe9a0',w1:'#cfe8ff',h:(i,j)=>1+Math.floor(hsx(i>>1,(j>>1)+2)*3+(hsx(i,j)<.06?5:0)),night:0},
  vision:{n:'El Velo (psicodélico)',d:'Colores imposibles, geometría viva y entidades.',hor:[1,.2,.9],mid:[.1,.9,.8],top:[.4,.05,.9],fog:0xb040ff,fd:.009,sun:0xff80ff,sunI:2.2,hem:0x80ffe0,hemI:.6,
   pal:['#ff2fd0','#2ffff0','#a0ff2f','#ffb02f','#7a2fff','#ff2f5a','#2f8bff','#f0ff2f','#ff7af0'],gr:[1.2,.5,1.4],leaf:0xff2fd0,w0:'#fff02f',w1:'#2ffff0',h:(i,j)=>2+Math.floor(Math.pow(hsx(i>>1,j>>1),1.1)*9+dist18(i,j)*5),night:0},
  noche:{n:'Calle Nocturna',d:'Asfalto mojado y luces. Ideal para carreras.',hor:[.1,.06,.2],mid:[.04,.03,.12],top:[.01,.01,.04],fog:0x0a0618,fd:.012,sun:0x6070ff,sunI:.6,hem:0x4050c0,hemI:.25,
   pal:['#556070','#3a4a6a','#6a5a7a','#4a5a5a','#7a6a8a','#5a6a8a','#3a5a6a','#8a7a9a','#4a4a6a'],gr:[.8,.85,1.1],leaf:0x1a5a3a,w0:'#ffd070',w1:'#60d0ff',h:(i,j)=>3+Math.floor(Math.pow(hsx(i>>1,j>>1),1.3)*8+dist18(i,j)*5),night:1}};
 const ZN=['Centro','Playa Neón','Barrio Verde','Campo'],zoneAt=(i,j)=>{const a=Math.floor(i/28),b=Math.floor(j/28);if(a===0&&b===0)return 1;const r=hsx(a*1.7,b*2.3+9);return r<.2?3:r<.45?2:r<.7?0:1};
+/* texturas pixel-art estilo bloques (generadas, libres) */
+const PX=16,ptex={};function pixTex(kind){if(ptex[kind])return ptex[kind];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=(a,b)=>a+Math.random()*(b-a);
+ const P={brick:['#9c4a3a','#b5593f','#86402f'],stone:['#7d7d7d','#8f8f8f','#6a6a6a'],planks:['#a07a45','#b88c52','#8a6638'],vice:['#f5b8c8','#fbd0dc','#ecaabb'],teal:['#8fe0d8','#a6ece4','#7ccfc6'],sand:['#e0c48a','#ebd29c','#d2b479'],stucco:['#d98c4a','#e69d5c','#c87c3e']}[kind];
+ for(let i=0;i<256;i+=PX)for(let j=0;j<256;j+=PX){x.fillStyle=P[Math.floor(r(0,3))];x.fillRect(i,j,PX,PX)}
+ x.fillStyle='rgba(0,0,0,.25)';if(kind==='brick')for(let j=0;j<256;j+=32){x.fillRect(0,j,256,3);for(let i=(j/32%2)*32;i<256;i+=64)x.fillRect(i,j,3,32)}
+ if(kind==='planks')for(let j=0;j<256;j+=32)x.fillRect(0,j,256,3);if(kind==='stone')for(let n=0;n<60;n++)x.fillRect(Math.floor(r(0,16))*PX,Math.floor(r(0,16))*PX,PX,3);
+ for(const a of WX){x.fillStyle='#1a2230';x.fillRect(a,50,68,150);x.fillStyle='#3a5878';x.fillRect(a+4,54,60,140);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(a+4,54,16,16);x.fillStyle=P[2];x.fillRect(a+30,54,6,140)}
+ const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.encoding=THREE.sRGBEncoding;return ptex[kind]=t}
+const _wallMap=variants[0].map;
 const _baseH=baseH;let TH=THEMES.leonida,THK='leonida';
 const skyU2={sd:skyU.sd,nt:skyU.nt,cH:{value:new THREE.Vector3(1,.42,.5)},cM:{value:new THREE.Vector3(.5,.13,.6)},cT:{value:new THREE.Vector3(.05,.03,.2)}};
 sky.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU2,
@@ -77,7 +90,7 @@ function applyTheme(k){const t=THEMES[k]||THEMES.leonida;TH=t;THK=k;SAVE.theme=k
  const bh=t.h?function(i,j){if(isRoad(i,j)||isPark(i,j))return 0;if(isGold(i,j))return MAXH;return Math.min(MAXH-1,Math.max(0,t.h(i,j)))}:_baseH;
  baseH=k==='bloques'?bh:function(i,j){let h=bh(i,j);if(h<=0||h>=MAXH)return h;const z=zoneAt(i,j);if(z===0)h=Math.min(MAXH-1,Math.max(h,5+Math.floor(hsx(i,j)*8)));else if(z===2)h=Math.min(h,3);else if(z===3)h=hsx(i*3,j*7)<.1?1:0;else h=Math.min(h,7);return h};
  skyU2.cH.value.set(...t.hor);skyU2.cM.value.set(...t.mid);skyU2.cT.value.set(...t.top);
- gmat.color.setRGB(...t.gr);variants[0].emissive.set(t.w0);variants[1].emissive.set(t.w1);
+ gmat.color.setRGB(...t.gr);variants.forEach((v,i)=>{v.map=t.tex?pixTex(t.tex[i]):_wallMap;v.needsUpdate=true});variants[0].emissive.set(t.w0);variants[1].emissive.set(t.w1);
  for(const tr of trees)tr.children[1].material.color.setHex(t.leaf);
  nightT=t.night;modH.clear();treeGone.clear();for(let i=0;i<32;i++)crat[i].set(0,0,0,0);rebuild(cellOf(hero.x),cellOf(hero.z));saveNow()}
 /* ---------- estado de juego ---------- */
