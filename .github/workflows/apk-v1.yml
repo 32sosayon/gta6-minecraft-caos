@@ -47,3 +47,11 @@ jobs:
           gh release create apk-v1-${{ github.run_number }} caos-2D-v${{ github.run_number }}.apk \
             --title "APK 2D (primera version) ${{ github.run_number }}" \
             --notes "${{ github.event.head_commit.message }}"
+      - name: Subir el APK 2D al repositorio (apk/caos-2D.apk)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          F=apk/caos-2D.apk
+          SHA=$(gh api repos/${{ github.repository }}/contents/$F --jq .sha 2>/dev/null || true)
+          base64 -w0 caos-2D-v${{ github.run_number }}.apk | jq -Rs --arg m "APK 2D (primera version) - build ${{ github.run_number }}" --arg s "$SHA" '{message:$m,content:.} + (if $s=="" then {} else {sha:$s} end)' > body.json
+          gh api -X PUT repos/${{ github.repository }}/contents/$F --input body.json
