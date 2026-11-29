@@ -1,4 +1,4 @@
-# GTA VI × Voxel — CAOS
+# Caos Voxel — 32sosayon
 
 Juego/animación de caos en 3D: ciudad infinita, destrucción, coches, mods (Segador, Dragón del Vacío…).
 
