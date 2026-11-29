@@ -47,11 +47,12 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,
 const hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 const m6=n=>((n%6)+6)%6,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent),touch='ontouchstart' in window;
-const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),SAFE=Q.get('safe')==='1';
+{let ok=false;try{const t=document.createElement('canvas');ok=!!(t.getContext('webgl2')||t.getContext('webgl'))}catch(e){}if(!ok){window.onerror('Tu navegador/equipo no tiene WebGL activado. Prueba con Chrome o Edge actualizado y activa la aceleración por hardware.','',0);throw new Error('sin WebGL')}}
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 /* ================= render ================= */
 const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!mobile,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));R.shadowMap.enabled=!mobile;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));R.shadowMap.enabled=!mobile&&!SAFE;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.1,1200);cam.rotation.order='YXZ';scene.add(cam);
 const sunDir=new THREE.Vector3(-.55,.32,-.6).normalize();
 const skyU={sd:{value:sunDir},nt:{value:0}};
@@ -65,7 +66,7 @@ const sky=skyMesh();scene.add(sky);
 {const es=new THREE.Scene();es.add(skyMesh());const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(es,0,.1,1000).texture}
 const fogC=new THREE.Color(0xc4587c);scene.fog=new THREE.FogExp2(0xc4587c,.0125);
 const hemi=new THREE.HemisphereLight(0xffa0c0,0x301848,.32);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffb878,2.1);sun.castShadow=!mobile;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+const sun=new THREE.DirectionalLight(0xffb878,2.1);sun.castShadow=!mobile&&!SAFE;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
 Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:1,far:400});sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun,sun.target);
 const flashL=new THREE.PointLight(0xffa040,0,160,2);scene.add(flashL);
 const comp=new THREE.EffectComposer(R);comp.addPass(new THREE.RenderPass(scene,cam));
@@ -79,7 +80,7 @@ comp.addPass(fin);
 let pk=500;
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();pk=h/(2*Math.tan(cam.fov*Math.PI/360))*R.getPixelRatio()}
 addEventListener('resize',resize);
-let useComp=true;
+let useComp=!SAFE;if(SAFE){R.toneMapping=THREE.ACESFilmicToneMapping;R.outputEncoding=THREE.sRGBEncoding}let fpsN=0,fpsT=0;
 function draw(){if(useComp){try{comp.render();return}catch(e){useComp=false;R.toneMapping=THREE.ACESFilmicToneMapping;R.outputEncoding=THREE.sRGBEncoding;window.onerror('Efectos desactivados: '+e.message,'',0)}}R.render(scene,cam)}
 /* ================= texturas procedurales ================= */
 const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);return c};
@@ -458,7 +459,7 @@ function hud(dt){$('money').textContent='$'+score.toLocaleString();const st=Math
  const nc=nearestCar(7);$('prompt').textContent=!au&&!veh&&nc?'E · ROBAR COCHE':!au&&veh?'E · BAJAR':'';$('speed').textContent=veh?Math.round(Math.abs(veh.sp)*3.6)+' km/h':'';
  const m=$('mini').getContext('2d');if(Math.floor(time*4)!==Math.floor((time-dt)*4)){m.fillStyle='#000';m.fillRect(0,0,150,150);const N2=41,s2=150/N2,ci=cellOf(hero.x),cj=cellOf(hero.z);for(let a=0;a<N2;a++)for(let b2=0;b2<N2;b2++){const i=ci-20+a,j=cj-20+b2,h=HH(i,j);m.fillStyle=h>0?(isGold(i,j)?'#fc3':`hsl(${(i*13+j*7)%60+200},30%,${25+h*3}%)`):isRoad(i,j)?'#444':isPark(i,j)?'#2a5a2a':'#222';m.fillRect(a*s2,b2*s2,s2,s2)}
   m.fillStyle='#ffd23f';m.fillRect(72,72,6,6);for(const f of foes){const x=(f.x-hero.x)/C*s2+75,y=(f.z-hero.z)/C*s2+75;if(x<0||y<0||x>150||y>150)continue;m.fillStyle=f.t==='wither'?'#fff':f.t==='dragon'?'#c050ff':f.t==='cop'?'#4af':'#4f4';m.fillRect(x-2,y-2,4,4)}}}
-function frame(now){const raw=Math.min(.05,(now-last)/1000);last=now;update(raw*tscale,raw);hud(raw);draw();const l=$('load');if(l)l.remove();recFrame();requestAnimationFrame(frame)}
+function frame(now){const raw=Math.min(.05,(now-last)/1000);if(!SAFE&&fpsN<120&&now-last<1000){fpsN++;fpsT+=now-last;if(fpsN===120&&fpsT/120>90){useComp=false;R.toneMapping=THREE.ACESFilmicToneMapping;R.outputEncoding=THREE.sRGBEncoding;sun.castShadow=false;R.shadowMap.enabled=false;R.setPixelRatio(1);resize();say('MODO LIGERO ACTIVADO (tu equipo va lento)',3)}}last=now;update(raw*tscale,raw);hud(raw);draw();const l=$('load');if(l)l.remove();recFrame();requestAnimationFrame(frame)}
 /* ================= trucos ================= */
 function cheat(c){c=c.trim().toLowerCase();
  if(c==='hesoyam'){score+=250000;heat=0;say('HESOYAM · +$250.000 Y BÚSQUEDA LIMPIA',3)}

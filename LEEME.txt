@@ -1,0 +1,6 @@
+GTA VI x MINECRAFT - CAOS 3D
+1) Doble clic en jugar.bat (necesita Node.js) -> se abre el juego en el navegador.
+   Alternativa: doble clic en www\index.html
+2) Si va lento o se ve negro: abre  http://localhost:8080/?safe=1  (modo ligero)
+3) Si sale un cartel rojo arriba, ese texto es el error: copialo.
+4) Usa Chrome o Edge con aceleracion por hardware activada.
