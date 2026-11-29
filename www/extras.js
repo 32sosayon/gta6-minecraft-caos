@@ -82,7 +82,7 @@ hero.h.g.rotation.order='YXZ';
 /* ---------- post-proceso: bullet-time y nitro ---------- */
 const xp=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},bt:{value:0},nit:{value:0},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform float bt,nit,t;
- void main(){vec2 d=u-.5;vec3 c=texture2D(tDiffuse,u).rgb;
+ void main(){vec2 d=u-.5;vec3 c=texture2D(tDiffuse,u).rgb;c=c*1.35+vec3(.025);
  if(nit>.01){vec3 a=vec3(0.);for(int i=0;i<8;i++){a+=texture2D(tDiffuse,u-d*nit*.07*float(i)/8.).rgb;}c=mix(c,a/8.,min(1.,nit*1.2));float r=length(d);float ang=atan(d.y,d.x);float ln=step(.86,fract(sin(floor(ang*60.)+floor(t*20.))*437.5))*smoothstep(.25,.7,r)*nit*.35;c+=vec3(ln);}
  if(bt>.01){float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g)*vec3(.75,.9,1.2),bt*.7);c*=1.-bt*dot(d,d)*1.6;}
  gl_FragColor=vec4(c,1.);}`});
@@ -279,10 +279,6 @@ function stoText(){if(!sto||!sto.s.t)return'';const s=sto.s,m=Math.round(sto.x!=
  return({goto:`📍 ${STORY[SAVE.story]?.n} · ve al punto (${m} m · ${Math.max(0,Math.ceil(sto.tl))} s)${s.car&&!veh?' · ¡NECESITAS COCHE!':''}`,car:'📍 Roba un coche (E)',hold:`📍 Atraco: aguanta en el punto rojo ${Math.floor(sto.hold)}/8 s`,escape:'📍 Pierde a la policía (estrellas a 0)',race:'📍 Termina la carrera',kill:`📍 Elimina zombis ${Math.min(s.n,kills-sto.k0)}/${s.n}`,boss:'📍 Derrota al jefe'})[sto.t]||''}
 /* ---------- EVENTOS ALEATORIOS (poco frecuentes) ---------- */
 const EVS=[
- {n:'brote',w:3,f:()=>{radio('Radio: ¡Brote zombi en la zona! Elimina a los infectados.');spawn('zombie',hero.x+rn(-45,45),hero.z+rn(-45,45));ev={txt:'☣ BROTE ZOMBI',k0:kills,need:6,tl:70,pay:2500}}},
- {n:'meteoros',w:2,f:()=>{radio('Radio: ¡Alerta! Lluvia de meteoritos sobre la ciudad.');for(let i=0;i<5;i++)later(2+i*3,()=>spawn('meteor',hero.x+rn(-30,30),hero.z+rn(-30,30)));ev={txt:'☄ LLUVIA DE METEOROS · sobrevive',tl:20,pay:700,pas:1}}},
- {n:'jefe',w:1,f:()=>{const t=pk2(['wither','dragon']);radio('Radio: ¡Una criatura enorme ataca la ciudad! Recompensa por derribarla.');const a=rn(0,6.28);spawn(t,hero.x+Math.cos(a)*60,hero.z+Math.sin(a)*60);ev={txt:'👹 JEFE: derrótalo',boss:t,tl:140,pay:12000}}},
- {n:'poli',w:2,f:()=>{radio('Radio: Unidades, un sospechoso armado huye. ¡Han marcado tu coche!');heat=Math.max(heat,45);ev={txt:'🚨 PERSECUCIÓN · aguanta',tl:45,pay:1500,pas:1}}},
  {n:'atraco',w:2,f:()=>{radio('Radio: Atraco a mano armada en curso. Pilar rojo en el mapa.');const s=beaconSpot();if(s){const g=mkBeam(BCOL.heist);g.position.set(s[0],0,s[1]);beacons.push({t:'heist',x:s[0],z:s[1],g})}}},
  {n:'carrera',w:2,f:()=>{radio('Radio: Piques callejeros esta noche. Pilar naranja = salida.');const s=beaconSpot();if(s){const g=mkBeam(BCOL.race);g.position.set(s[0],0,s[1]);beacons.push({t:'race',x:s[0],z:s[1],g})}}},
  {n:'auxilio',w:2,f:()=>{radio('Ciudadano: ¡Mi hijo está herido! ¡Llévame al hospital, te pago bien!');startMission('delivery');if(mis)mis.d0+=150}}];
@@ -367,12 +363,12 @@ update=function(dt,raw){
  const tgt=bt.on&&!cut?.25:1;btK+=(tgt-btK)*Math.min(1,raw*8);
  if(bt.on){bt.en-=14*raw;if(bt.en<=0){bt.en=0;bt.on=false;bt.auto=false}}else bt.en=Math.min(btCap(),bt.en+3*raw);
  bt.v+=((bt.on?1:0)-bt.v)*Math.min(1,raw*6);
- if(gmode==='carreras'||gmode==='tiroteo'||gmode==='bloques')dirT=99;else if(gmode==='libre'&&dirT<2)dirT=14;
+ if(gmode!=='caos')dirT=1e9;else if(dirT>1e8)dirT=4;
  if(firing&&weapon>=1&&locked&&!hero.dive)shootPlayer();
  _update(dt*btK,raw);const d=dt*btK;
  updShots(d);if(!au){updBeacons(d);updMission(d);updRace(d);updWaves(d);updStory(raw);updEvents(raw)}updCall(raw);
  // tema: luz, niebla y cielo
- sun.color.setHex(night>.5?0x6070ff:TH.sun);sun.intensity=TH.sunI-(TH.sunI-.35)*night;hemi.color.setHex(TH.hem);hemi.intensity=TH.hemI-.14*night;fogC.setHex(TH.fog).lerp(new THREE.Color(0x0a0618),night);scene.fog.color.copy(fogC);scene.fog.density=TH.fogD;
+ sun.color.setHex(night>.5?0x6070ff:TH.sun);sun.intensity=TH.sunI-(TH.sunI-.35)*night;hemi.color.setHex(TH.hem);hemi.intensity=TH.hemI+.3-.2*night;fogC.setHex(TH.fog).lerp(new THREE.Color(0x0a0618),night);scene.fog.color.copy(fogC);scene.fog.density=TH.fogD;
  xp.uniforms.bt.value=bt.v;xp.uniforms.nit.value+=(((veh&&veh.nitOn)?1:0)-xp.uniforms.nit.value)*Math.min(1,raw*5);xp.uniforms.t.value=time%10;
  // IA de NPC: frases nuevas
  if(Math.floor(time/4)!==Math.floor((time-d)/4))aiFeed();
