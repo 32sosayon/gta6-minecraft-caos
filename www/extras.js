@@ -22,6 +22,7 @@ document.head.appendChild(EL('style','',`
 #xtalk .rep{margin:8px 0;padding:8px;background:#000a;border-radius:8px;min-height:38px}#xtalk .tg{font-size:10px;color:#7dff7d}
 #xtalk button{margin:3px;padding:6px 10px;background:#2a1a6a;color:#fff;border:1px solid #7ff0ff;border-radius:8px;font:12px Arial;cursor:pointer}
 #xmis{left:50%;top:44px;transform:translateX(-50%);text-align:center;font:bold 15px Arial;color:#ffd23f;max-width:60vw;white-space:pre-line;text-shadow:0 0 4px #000,0 0 4px #000}
+#help,#news,#xtag,#cam,#redes,#hot{display:none!important}#msg{font-size:26px!important}
 #xcall{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(520px,90vw);background:rgba(8,20,40,.9);border:2px solid #7ff0ff;border-radius:12px;padding:8px 12px;z-index:55;color:#fff;font:14px Arial;display:none;pointer-events:none}
 #xcall b{color:#ffd23f}.xbar{position:sticky;bottom:0;background:linear-gradient(transparent,#0a041e 30%);padding:14px 0 6px;margin-top:10px}
 #xbars{left:22px;top:100px;font:bold 11px Arial;width:150px}
@@ -56,6 +57,8 @@ const THEMES={
   pal:['#d9b382','#c98f5a','#e8cfa0','#b87a4a','#f0dcb0','#a8845a','#d4a574','#e2c08a','#9a7b55'],gr:[1.25,1,.72],leaf:0x6a7a30,w0:'#ffd890',w1:'#a0d8ff',h:(i,j)=>hsx(i>>1,(j>>1)+4)<.3?0:1+Math.floor(Math.pow(hsx(i>>1,j>>1),2)*4+dist18(i,j)*2),night:0},
  bloques:{n:'Bloques (verde)',d:'Mundo de cubos: pasto, piedra y madera. Rompe y pon bloques.',hor:[.72,.86,1],mid:[.42,.67,1],top:[.2,.42,.92],fog:0xbcdcff,fd:.0075,sun:0xffffff,sunI:2.6,hem:0xcfe8ff,hemI:.55,
   pal:['#5d9b3a','#7a7a7a','#8b5a2b','#6b8e3a','#9a9a9a','#a0703a','#4f8a2f','#b0b0b0','#7a5a30'],gr:[.75,1.3,.6],leaf:0x3d9a3a,w0:'#ffe9a0',w1:'#cfe8ff',h:(i,j)=>1+Math.floor(hsx(i>>1,(j>>1)+2)*3+(hsx(i,j)<.06?5:0)),night:0},
+ vision:{n:'El Velo (psicodélico)',d:'Colores imposibles, geometría viva y entidades.',hor:[1,.2,.9],mid:[.1,.9,.8],top:[.4,.05,.9],fog:0xb040ff,fd:.009,sun:0xff80ff,sunI:2.2,hem:0x80ffe0,hemI:.6,
+  pal:['#ff2fd0','#2ffff0','#a0ff2f','#ffb02f','#7a2fff','#ff2f5a','#2f8bff','#f0ff2f','#ff7af0'],gr:[1.2,.5,1.4],leaf:0xff2fd0,w0:'#fff02f',w1:'#2ffff0',h:(i,j)=>2+Math.floor(Math.pow(hsx(i>>1,j>>1),1.1)*9+dist18(i,j)*5),night:0},
  noche:{n:'Calle Nocturna',d:'Asfalto mojado y luces. Ideal para carreras.',hor:[.1,.06,.2],mid:[.04,.03,.12],top:[.01,.01,.04],fog:0x0a0618,fd:.012,sun:0x6070ff,sunI:.6,hem:0x4050c0,hemI:.25,
   pal:['#556070','#3a4a6a','#6a5a7a','#4a5a5a','#7a6a8a','#5a6a8a','#3a5a6a','#8a7a9a','#4a4a6a'],gr:[.8,.85,1.1],leaf:0x1a5a3a,w0:'#ffd070',w1:'#60d0ff',h:(i,j)=>3+Math.floor(Math.pow(hsx(i>>1,j>>1),1.3)*8+dist18(i,j)*5),night:1}};
 const _baseH=baseH;let TH=THEMES.leonida,THK='leonida';
@@ -80,12 +83,16 @@ const btCap=()=>100+SAVE.bt*35,nitCap=()=>100+SAVE.nitro*35;
 const TY=[{n:'Compacto',max:36,acc:22,tr:1.9,col:0x2060d0,p:0},{n:'Deportivo',max:50,acc:32,tr:2.1,col:0xe0c020,p:5000},{n:'Súper',max:64,acc:42,tr:2.2,col:0xd02020,p:25000},{n:'Hiper',max:82,acc:56,tr:2.3,col:0x151515,p:100000}];
 hero.h.g.rotation.order='YXZ';
 /* ---------- post-proceso: bullet-time y nitro ---------- */
-const xp=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},bt:{value:0},nit:{value:0},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform float bt,nit,t;
- void main(){vec2 d=u-.5;vec3 c=texture2D(tDiffuse,u).rgb;c=c*1.35+vec3(.025);
+const xp=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},bt:{value:0},nit:{value:0},t:{value:0},psy:{value:0},pt:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform float bt,nit,t,psy,pt;
+ void main(){vec2 d=u-.5;vec2 uu=u;if(psy>.01){float r=length(d);uu+=d*sin(r*24.-pt*2.5)*.025*psy+vec2(sin(u.y*14.+pt),cos(u.x*14.+pt*1.3))*.008*psy;}
+ vec3 c=texture2D(tDiffuse,uu).rgb;
+ if(psy>.01){c.r=texture2D(tDiffuse,uu+d*.02*psy).r;c.b=texture2D(tDiffuse,uu-d*.02*psy).b;float a=pt*.6,cs=cos(a),sn=sin(a);vec3 k=vec3(.57735);c=c*cs+cross(k,c)*sn+k*dot(k,c)*(1.-cs);c=mix(c,c.gbr,psy*.35*(.5+.5*sin(pt*.7)));c*=1.+psy*.4;float kal=abs(sin(atan(d.y,d.x)*6.+pt))*smoothstep(.1,.6,length(d));c+=vec3(.25,.1,.35)*kal*psy*.6;}
+ c=c*1.35+vec3(.025);
  if(nit>.01){vec3 a=vec3(0.);for(int i=0;i<8;i++){a+=texture2D(tDiffuse,u-d*nit*.07*float(i)/8.).rgb;}c=mix(c,a/8.,min(1.,nit*1.2));float r=length(d);float ang=atan(d.y,d.x);float ln=step(.86,fract(sin(floor(ang*60.)+floor(t*20.))*437.5))*smoothstep(.25,.7,r)*nit*.35;c+=vec3(ln);}
  if(bt>.01){float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g)*vec3(.75,.9,1.2),bt*.7);c*=1.-bt*dot(d,d)*1.6;}
  gl_FragColor=vec4(c,1.);}`});
+if(SAFE)R.toneMappingExposure=1.55;
 if(typeof comp!=='undefined'&&comp.passes.indexOf(fin)>=0)comp.insertPass(xp,comp.passes.indexOf(fin));
 /* ---------- armas, bullet time, salto ---------- */
 const shots=[],shotG=new THREE.BoxGeometry(.07,.07,1.1),shotM=new THREE.MeshBasicMaterial({color:0xfff0a0});
@@ -184,10 +191,10 @@ updCam=function(dt,raw){
 /* ---------- dinero: balizas, misiones, carreras ---------- */
 let raceRank=null,sto=null,ev=null,evT=60,callQ=[],callT=0,keepScore=score,wasAuto=true;
 let mis=null,race=null,wave=0,waveWait=0,beaconT=0,heistKeep=0;const beacons=[],BEAM=new THREE.CylinderGeometry(1.3,1.3,90,14,1,true),bmat=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-const BCOL={delivery:0x30ff60,race:0xffa020,heist:0xff3030,target:0x40a0ff};
+const BCOL={psy:0xb040ff,delivery:0x30ff60,race:0xffa020,heist:0xff3030,target:0x40a0ff};
 const mkBeam=c=>{const m=new THREE.Mesh(BEAM,bmat(c));m.position.y=45;const g=new THREE.Group();g.add(m);const r=new THREE.Mesh(new THREE.TorusGeometry(2.4,.2,8,24),new THREE.MeshBasicMaterial({color:c}));r.rotation.x=Math.PI/2;r.position.y=.4;g.add(r);scene.add(g);return g};
 function beaconSpot(){for(let i=0;i<30;i++){const x=roadC(hero.x+rn(-100,100)),z=hero.z+rn(-100,100),d=Math.hypot(x-hero.x,z-hero.z);if(d>40&&topAt(x,z)===0)return[x,z]}return null}
-function updBeacons(dt){const want=(gmode==='libre'||gmode==='caos')&&!mis&&!race&&!(sto&&sto.t==='race');
+function updBeacons(dt){const want=!trip&&(gmode==='libre'||gmode==='caos')&&!mis&&!race&&!(sto&&sto.t==='race');
  if(!want){for(const b of beacons)scene.remove(b.g);beacons.length=0;return}
  for(const t of['delivery','race','heist']){let b=beacons.find(q=>q.t===t);if(b&&Math.hypot(b.x-hero.x,b.z-hero.z)>150){scene.remove(b.g);beacons.splice(beacons.indexOf(b),1);b=null}
   if(!b){const s=beaconSpot();if(s){const g=mkBeam(BCOL[t]);g.position.set(s[0],0,s[1]);beacons.push({t,x:s[0],z:s[1],g})}}}
@@ -195,6 +202,7 @@ function updBeacons(dt){const want=(gmode==='libre'||gmode==='caos')&&!mis&&!rac
 function endMission(silent){if(mis&&mis.g)scene.remove(mis.g);mis=null;if(race){endRace()}}
 function startMission(t,b){if(b){scene.remove(b.g);beacons.splice(beacons.indexOf(b),1)}
  if(t==='race'){startRace();return}
+ if(t==='portal'){startTrip(5000);return}
  if(t==='delivery'){const x0=hero.x,z0=hero.z;let bx=roadC(x0+rn(-220,220)),bz=roadC(z0+rn(-220,220));let d=Math.hypot(bx-x0,bz-z0);if(d<120){bx=roadC(x0+(Math.random()<.5?-1:1)*180);bz=roadC(z0+(Math.random()<.5?-1:1)*108);d=Math.hypot(bx-x0,bz-z0)}
   const g=mkBeam(BCOL.target);g.position.set(bx,0,bz);mis={t:'delivery',x:bx,z:bz,g,tl:d/9+25,d0:d};say('📦 ENTREGA: lleva el paquete al punto azul',3)}
  else if(t==='heist'){mis={t:'heist',x:hero.x,z:hero.z,hold:0};heat=Math.max(heat,30);say('💰 ATRACO: quédate 8 s en la zona',3)}}
@@ -246,7 +254,11 @@ const STORY=[
  {n:'Cap. 4 · Traición',steps:[
   {l:['Mika: El jefe nos vendió... ¡y soltó una plaga zombi! Elimina a 6.'],t:'kill',n:6,pay:4000},
   {l:['Mika: Ahora viene el cabecilla. ¡Es un Wither! Acaba con él.'],t:'boss',boss:'wither',pay:15000}]},
- {n:'Cap. 5 · El gran golpe',steps:[
+ {n:'Cap. 5 · El Velo',steps:[
+  {l:['Entidad: Hiciste mucho ruido. Algo te llama.','Entidad: Busca el portal violeta.'],t:'portal',pay:5000},
+  {l:['Dios: Aún no has visto todo. Otro portal.'],t:'portal',pay:15000},
+  {l:['Entidad: Ya eres uno de nosotros. Vuelve cuando quieras.']}]},
+ {n:'Cap. 6 · El gran golpe',steps:[
   {l:['Mika: Última cuenta: el cargamento del puerto. Ve al punto azul en coche.'],t:'goto',car:1,tl:100,pay:8000,heat:35},
   {l:['Dani: ¡Un helicóptero del jefe nos persigue! Derríbalo.'],t:'boss',boss:'heli',pay:25000},
   {l:['Mika: Lo logramos. Eres leyenda en Leonida. ¡Bienvenido a la ciudad del caos!']}]}];
@@ -257,6 +269,7 @@ function stoStart(){if(!(gmode==='libre'||gmode==='caos')||SAVE.story>=STORY.len
  if(s.heat)heat=Math.max(heat,s.heat);
  if(s.t==='goto'){const p=pickSpot(110,170);stoBeam(BCOL.target,p[0],p[1]);sto.tl=s.tl||120;sto.tl+=Math.hypot(p[0]-hero.x,p[1]-hero.z)/12}
  else if(s.t==='hold'){const p=pickSpot(90,140);stoBeam(BCOL.heist,p[0],p[1])}
+ else if(s.t==='portal'){const p=pickSpot(100,150);stoBeam(BCOL.psy,p[0],p[1])}
  else if(s.t==='race'){raceRank=null;later(4,startRace)}
  else if(s.t==='kill'){for(let i=0;i<1;i++){const a=rn(0,6.28);spawn('zombie',hero.x+Math.cos(a)*40,hero.z+Math.sin(a)*40)}}
  else if(s.t==='boss'){const a=rn(0,6.28);spawn(s.boss,hero.x+Math.cos(a)*55,hero.z+Math.sin(a)*55);sto.k0=foes.filter(f=>f.t===s.boss).length}
@@ -270,15 +283,17 @@ function updStory(dt){if(!sto){if(time>8&&!callQ.length&&callT<=0&&SAVE.story<ST
  if(sto.g)sto.g.rotation.y+=dt;
  if(sto.t==='goto'){sto.tl-=dt;if(d<7&&(!s.car||veh))stoEnd(true);else if(sto.tl<=0)stoEnd(false)}
  else if(sto.t==='car'){if(veh)stoEnd(true)}
+ else if(sto.t==='portal'){if(!sto.st){if(d<7){sto.st=1;if(sto.g){scene.remove(sto.g);sto.g=null}startTrip(0)}}else if(!trip)stoEnd(true)}
  else if(sto.t==='hold'){if(d<14){sto.hold+=dt;heat+=dt*3;if(sto.hold>=8){heat+=30;stoEnd(true)}}else sto.hold=Math.max(0,sto.hold-dt)}
  else if(sto.t==='escape'){if(time-sto.t0>10&&heat<4)stoEnd(true)}
  else if(sto.t==='race'){if(raceRank!==null)stoEnd(true);else if(!race&&time-sto.t0>8)stoEnd(false)}
  else if(sto.t==='kill'){if(kills-sto.k0>=s.n)stoEnd(true);else if(foes.length<2&&Math.random()<dt*.5){const a=rn(0,6.28);spawn('zombie',hero.x+Math.cos(a)*40,hero.z+Math.sin(a)*40)}}
  else if(sto.t==='boss'){if(time-sto.t0>3&&!foes.some(f=>f.t===s.boss&&!f.dead))stoEnd(true)}}
 function stoText(){if(!sto||!sto.s.t)return'';const s=sto.s,m=Math.round(sto.x!==undefined?Math.hypot(sto.x-hero.x,sto.z-hero.z):0);
- return({goto:`📍 ${STORY[SAVE.story]?.n} · ve al punto (${m} m · ${Math.max(0,Math.ceil(sto.tl))} s)${s.car&&!veh?' · ¡NECESITAS COCHE!':''}`,car:'📍 Roba un coche (E)',hold:`📍 Atraco: aguanta en el punto rojo ${Math.floor(sto.hold)}/8 s`,escape:'📍 Pierde a la policía (estrellas a 0)',race:'📍 Termina la carrera',kill:`📍 Elimina zombis ${Math.min(s.n,kills-sto.k0)}/${s.n}`,boss:'📍 Derrota al jefe'})[sto.t]||''}
+ return({goto:`📍 ${STORY[SAVE.story]?.n} · ve al punto (${m} m · ${Math.max(0,Math.ceil(sto.tl))} s)${s.car&&!veh?' · ¡NECESITAS COCHE!':''}`,car:'📍 Roba un coche (E)',hold:`📍 Atraco: aguanta en el punto rojo ${Math.floor(sto.hold)}/8 s`,escape:'📍 Pierde a la policía (estrellas a 0)',race:'📍 Termina la carrera',kill:`📍 Elimina zombis ${Math.min(s.n,kills-sto.k0)}/${s.n}`,boss:'📍 Derrota al jefe',portal:'✦ Busca el portal violeta'})[sto.t]||''}
 /* ---------- EVENTOS ALEATORIOS (poco frecuentes) ---------- */
 const EVS=[
+ {n:'portal',w:3,f:()=>{radio('Entidad: Un portal se abrió. Entra.');const s=beaconSpot();if(s){const g=mkBeam(BCOL.psy);g.position.set(s[0],0,s[1]);beacons.push({t:'portal',x:s[0],z:s[1],g})}}},
  {n:'atraco',w:2,f:()=>{radio('Radio: Atraco a mano armada en curso. Pilar rojo en el mapa.');const s=beaconSpot();if(s){const g=mkBeam(BCOL.heist);g.position.set(s[0],0,s[1]);beacons.push({t:'heist',x:s[0],z:s[1],g})}}},
  {n:'carrera',w:2,f:()=>{radio('Radio: Piques callejeros esta noche. Pilar naranja = salida.');const s=beaconSpot();if(s){const g=mkBeam(BCOL.race);g.position.set(s[0],0,s[1]);beacons.push({t:'race',x:s[0],z:s[1],g})}}},
  {n:'auxilio',w:2,f:()=>{radio('Ciudadano: ¡Mi hijo está herido! ¡Llévame al hospital, te pago bien!');startMission('delivery');if(mis)mis.d0+=150}}];
@@ -288,6 +303,24 @@ function updEvents(dt){if(ev){if(!ev.t0)ev.t0=time;ev.tl-=dt;let ok=false;
   if(ev.tl<=0){say('✘ Evento terminado',2);ev=null}return}
  if(!(gmode==='libre'||gmode==='caos')||mis||race||menuOpen||shopOpen||talkOpen||isAuto()||cut||(sto&&(sto.t==='race'||sto.t==='boss'||sto.t==='escape')))return;
  evT-=dt;if(evT>0)return;evT=rn(80,150);let tot=0;for(const e of EVS)tot+=e.w;let r=Math.random()*tot;for(const e of EVS){r-=e.w;if(r<=0){e.f();break}}}
+/* ---------- EL VELO: visiones psicodélicas con entidades ---------- */
+let trip=null,psyV=0;const tmpC=new THREE.Color();
+const TRIPL=['Entidad: Bienvenido al otro lado.','Dios: El mundo es solo una idea.','Entidad: Cada bloque respira.','Dios: Tú no ves. Eres visto.','Entidad: El caos eres tú.','Dios: Despierta... o quédate.'];
+function mkGod(){const g=new THREE.Group(),m1=new THREE.MeshBasicMaterial({color:0xff40ff,wireframe:true}),m2=new THREE.MeshBasicMaterial({color:0x40ffff}),m3=new THREE.MeshBasicMaterial({color:0xffffff});
+ g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3,0),m1),new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),m2));
+ for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(4.2+i*.8,.08,6,40),m1);r.rotation.set(i*1.05,i*.7,0);g.add(r)}
+ const e=new THREE.Mesh(new THREE.SphereGeometry(.7,12,8),m3);e.scale.z=.5;g.add(e);g.mats=[m1,m2];scene.add(g);return g}
+function startTrip(pay){if(trip)return;trip={t:0,dur:50,pay:pay||0,gods:[mkGod(),mkGod(),mkGod(),mkGod()]};say('✦ EL VELO',2);TRIPL.forEach((l,i)=>later(2+i*8,()=>{if(trip)radio(l,6)}))}
+function endTrip(){if(!trip)return;for(const g of trip.gods)scene.remove(g);const p=trip.pay;trip=null;if(p){score+=p;say('✦ VISIÓN +$'+p.toLocaleString(),3)}}
+function updTrip(dt){const tg=trip?Math.min(1,trip.t/4,(trip.dur-trip.t)/4):0;psyV+=(tg-psyV)*Math.min(1,dt*3);
+ if(trip){trip.t+=dt;trip.gods.forEach((g,i)=>{const a=trip.t*.25+i*1.57,r=26+Math.sin(trip.t*.7+i)*5;g.position.set(hero.x+Math.cos(a)*r,13+Math.sin(trip.t+i*2)*4,hero.z+Math.sin(a)*r);g.rotation.y+=dt*.8;g.rotation.x+=dt*.5;g.scale.setScalar(1+Math.sin(trip.t*2+i)*.25);g.mats[0].color.setHSL((trip.t*.2+i*.25)%1,1,.6);g.mats[1].color.setHSL((trip.t*.3+i*.25+.5)%1,1,.55)});
+  if(trip.t>=trip.dur)endTrip()}
+ const pv=psyV>.02;
+ if(pv||gl.style.filter){gl.style.filter=pv?`hue-rotate(${(time*50)%360}deg) saturate(${1+psyV*1.6}) contrast(${1+psyV*.2})`:'';gl.style.transform=pv?`scale(${1+psyV*.04+Math.sin(time*2)*psyV*.02}) rotate(${Math.sin(time*.8)*psyV*1.5}deg)`:''}
+ if(pv){tmpC.setHSL((time*.06)%1,.9,.5);skyU2.cH.value.set(tmpC.r,tmpC.g,tmpC.b);tmpC.setHSL((time*.06+.33)%1,.9,.45);skyU2.cM.value.set(tmpC.r,tmpC.g,tmpC.b);tmpC.setHSL((time*.06+.66)%1,.9,.4);skyU2.cT.value.set(tmpC.r,tmpC.g,tmpC.b);scene.fog.color.setHSL((time*.06)%1,.8,.55);psyWas=1}
+ else if(psyWas){psyWas=0;skyU2.cH.value.set(...TH.hor);skyU2.cM.value.set(...TH.mid);skyU2.cT.value.set(...TH.top)}
+ xp.uniforms.psy.value=psyV;xp.uniforms.pt.value=time%1000}
+let psyWas=0;
 /* ---------- NPC con IA gratuita y memoria ---------- */
 const AI={fail:0,off:0,last:0,busy:false,tried:0};
 function cleanTxt(t){if(!t)return null;t=String(t).split('\n')[0].replace(/^["'«“\s]+|["'»”\s]+$/g,'').replace(/\*+/g,'');if(t.length<3||t.length>140||/^[{<[]/.test(t)||/error|rate limit|queue/i.test(t))return null;return t}
@@ -366,7 +399,7 @@ update=function(dt,raw){
  if(gmode!=='caos')dirT=1e9;else if(dirT>1e8)dirT=4;
  if(firing&&weapon>=1&&locked&&!hero.dive)shootPlayer();
  _update(dt*btK,raw);const d=dt*btK;
- updShots(d);if(!au){updBeacons(d);updMission(d);updRace(d);updWaves(d);updStory(raw);updEvents(raw)}updCall(raw);
+ updTrip(raw);updShots(d);if(!au){updBeacons(d);updMission(d);updRace(d);updWaves(d);updStory(raw);updEvents(raw)}updCall(raw);
  // tema: luz, niebla y cielo
  sun.color.setHex(night>.5?0x6070ff:TH.sun);sun.intensity=TH.sunI-(TH.sunI-.35)*night;hemi.color.setHex(TH.hem);hemi.intensity=TH.hemI+.3-.2*night;fogC.setHex(TH.fog).lerp(new THREE.Color(0x0a0618),night);scene.fog.color.copy(fogC);scene.fog.density=TH.fogD;
  xp.uniforms.bt.value=bt.v;xp.uniforms.nit.value+=(((veh&&veh.nitOn)?1:0)-xp.uniforms.nit.value)*Math.min(1,raw*5);xp.uniforms.t.value=time%10;

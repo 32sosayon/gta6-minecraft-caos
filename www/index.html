@@ -54,7 +54,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,
 const hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 const m6=n=>((n%6)+6)%6,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent),touch='ontouchstart' in window;
-const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),SAFE=Q.get('safe')==='1';
+const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),SAFE=Q.get('fx')!=='1';
 {let ok=false;try{const t=document.createElement('canvas');ok=!!(t.getContext('webgl2')||t.getContext('webgl'))}catch(e){}if(!ok){window.onerror('Tu navegador/equipo no tiene WebGL activado. Prueba con Chrome o Edge actualizado y activa la aceleración por hardware.','',0);throw new Error('sin WebGL')}}
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 /* ================= render ================= */
