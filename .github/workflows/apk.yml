@@ -26,6 +26,10 @@ jobs:
         run: |
           sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape"|' android/app/src/main/AndroidManifest.xml
           sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|&\n        <item name="android:windowFullscreen">true</item>|' android/app/src/main/res/values/styles.xml
+      - name: Iconos del canal
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r icons/* android/app/src/main/res/
       - run: npx cap sync android
       - name: Compilar APK
         working-directory: android
