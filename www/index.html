@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<link rel="icon" href="img/icon.png"><title>GTA VI x MINECRAFT — CAOS 3D INFINITO</title>
+<link rel="icon" href="img/icon.png"><title>CAOS VOXEL 3D INFINITO · 32sosayon</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Impact,'Arial Black',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 #gl{position:fixed;inset:0;width:100%;height:100%}
@@ -319,7 +319,7 @@ const NM=['Marta','Luis','Camila','Jorge','Valentina','Diego','Sofía','Matías'
  JOBS=[['cajera del banco','llega tarde al turno'],['repartidor en moto','tiene 12 pedidos pendientes'],['estudiante','tiene examen mañana'],['barista','abre el café a las 6'],['músico de trap','sueña con grabar un disco'],['mecánico','arregla autos clásicos'],['enfermero','vuelve del turno de noche'],['turista','visita Leonida por primera vez'],['vendedora de empanadas','no ha vendido nada hoy'],['streamer','está grabando un directo'],['taxista','busca pasajeros'],['panadero','lleva pan recién hecho'],['guardia de seguridad','vigila el barrio'],['editor de video','sube un Short esta noche']],
  FAM=['vive con su abuela','tiene 2 hijos','tiene un perro llamado Max','es recién casado/a','vive solo/a','cuida a su hermana pequeña','tiene gato y tres plantas','está ahorrando para un auto'],
  IDLE=['Qué calor hace hoy en Leonida...','Ojalá llegue el finde.','¿Viste lo último de @32sosayon?','Tengo hambre.','Esta ciudad nunca duerme.','Otra vez tarde...','Hoy me siento con suerte.'],
- PHONE=['Sí, ya voy para allá…','Jajaja mándame el audio','Mamá, estoy bien','Se me acabó la batería…','Mira este video de GTA'],
+ PHONE=['Sí, ya voy para allá…','Jajaja mándame el audio','Mamá, estoy bien','Se me acabó la batería…','Mira el último video de @32sosayon'],
  CHAT=['¿Te enteraste de lo de ayer?','Jajaja no puede ser','Mi jefe está insoportable','¿Vamos por un café?','Dicen que viene tormenta','Escuché explosiones en el centro…','¿Viste al del pelo celeste?'],
  SCARED=['¡CORRAN!','¡AAAH!','¡Mamá!','¡Está loco!','¡Una bomba!','¡Sálvese quien pueda!'],
  HELLO=['¡Hola, jefe!','¡Eh, crack!','Qué pelo celeste más bueno','¿Es famoso?','¡Esa cadena es oro!'],
@@ -592,7 +592,7 @@ function recFrame(){if(!rec)return;rx.drawImage(R.domElement,0,0,1280,720);rx.fo
  const st=Math.min(5,Math.floor(heat/20));for(let i=0;i<5;i++){rx.fillStyle=i<st?'#ffd23f':'rgba(255,255,255,.3)';rx.strokeText('★',20+i*34,88);rx.fillText('★',20+i*34,88)}
  if(msgT>0){rx.textAlign='center';rx.font='italic 900 56px Impact,Arial Black';rx.strokeText($('msg').textContent,640,170);rx.fillStyle='#fff';rx.fillText($('msg').textContent,640,170)}
  if(cut){rx.textAlign='center';rx.font='bold 20px Arial';rx.fillStyle='#ff5a5a';rx.fillText('◉ CRASH CAM',640,40)}
- if(time<5){rx.textAlign='center';rx.globalAlpha=Math.min(1,5-time);rx.font='italic 900 68px Impact,Arial Black';rx.fillStyle='#ff4fa3';rx.strokeText('GRAND THEFT AUTO VI',640,300);rx.fillText('GRAND THEFT AUTO VI',640,300);rx.font='italic 900 38px Impact';rx.fillStyle='#7ff0ff';rx.strokeText('× MINECRAFT × MUNDO INFINITO',640,350);rx.fillText('× MINECRAFT × MUNDO INFINITO',640,350);rx.globalAlpha=1}}
+ if(time<5){rx.textAlign='center';rx.globalAlpha=Math.min(1,5-time);rx.font='italic 900 68px Impact,Arial Black';rx.fillStyle='#ff4fa3';rx.strokeText('CAOS VOXEL',640,300);rx.fillText('CAOS VOXEL',640,300);rx.font='italic 900 38px Impact';rx.fillStyle='#7ff0ff';rx.strokeText('× 32SOSAYON × MUNDO INFINITO',640,350);rx.fillText('× 32SOSAYON × MUNDO INFINITO',640,350);rx.globalAlpha=1}}
 if(Q.get('rec')){setTimeout(()=>{toggleRec();setTimeout(()=>toggleRec(),+Q.get('rec')*1000)},1500)}
 /* ================= guion ================= */
 later(.8,()=>say('MUNDO INFINITO · BIENVENIDO A LEONIDA... DE BLOQUES',3));
