@@ -31,8 +31,8 @@ document.head.appendChild(EL('style','',`
 #xtag{right:14px;top:206px;font:bold 12px Arial;text-align:right;color:#7ff0ff}
 #xbtn{right:12px;bottom:8px;pointer-events:auto!important;display:flex;gap:6px}
 #xbtn button{padding:6px 10px;background:#000a;color:#fff;border:2px solid #fff;border-radius:8px;font:bold 12px Arial;cursor:pointer}
-#xtb{left:10px;bottom:70px;display:none;pointer-events:auto!important}
-#xtb button{width:50px;height:50px;margin:4px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);color:#fff;font:bold 10px Arial}
+#xtb{right:4px;top:200px;width:112px;display:none;pointer-events:auto!important}
+#xtb button{width:50px;height:50px;margin:3px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.5);color:#fff;font:bold 10px Arial}
 `));
 const hudEl=$('hud');
 for(const[id,h]of[['xmis',''],['xbars',''],['xtag','']]){const d=EL('div');d.id=id;hudEl.appendChild(d)}
@@ -435,7 +435,7 @@ hud=function(dt){_hud(dt);
  $('xbars').innerHTML=`BULLET-TIME<div class="b"><i style="width:${bt.en/btCap()*100}%;background:#7ff0ff"></i></div>`+(veh?`NITRO<div class="b"><i style="width:${nitV*100}%;background:#ff7a1a"></i></div>`:'');
  let t='';if(mis){if(mis.t==='delivery')t=`📦 ENTREGA · ${Math.round(Math.hypot(mis.x-hero.x,mis.z-hero.z))} m · ${Math.max(0,Math.ceil(mis.tl))} s`;else if(mis.t==='heist')t=`💰 ATRACO ${Math.min(8,Math.floor(mis.hold))}/8 s`}
  else if(race)t=race.t<0?'🏁 PREPÁRATE...':`🏁 CARRERA · aro ${Math.min(race.idx,race.pts.length-1)}/${race.pts.length-1} · ${race.t.toFixed(1)} s`;
- else if(gmode==='tiroteo')t=`☠ OLEADA ${wave} · enemigos ${foes.length}`;else if(gmode==='libre'||gmode==='caos')t=beacons.length?'Pilares: 🟩 entrega · 🟧 carrera · 🟥 atraco':'';
+ else if(gmode==='tiroteo')t=`☠ OLEADA ${wave} · enemigos ${foes.length}`;
  $('xmis').textContent=[stoText(),ev?`${ev.txt} · ${Math.max(0,Math.ceil(ev.tl))} s`:'',t].filter(Boolean).join('\n');
  const cd=$('speed');if(veh)cd.textContent=Math.round(Math.hypot(veh.vx||0,veh.vz||0)*3.6)+' km/h'+(veh.nitOn?' ⚡':'');
  if(Math.floor(time*4)!==Math.floor((time-dt)*4)){const m=$('mini').getContext('2d'),s2=150/41;const mk2=(x,z,c)=>{const px=(x-hero.x)/C*s2+75,py=(z-hero.z)/C*s2+75;m.fillStyle=c;m.fillRect(Math.max(2,Math.min(147,px))-3,Math.max(2,Math.min(147,py))-3,6,6)};
