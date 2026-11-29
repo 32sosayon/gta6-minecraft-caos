@@ -53,3 +53,11 @@ jobs:
           gh release create apk-$N caos-v$N.apk caos-v$N.aab \
             --title "Version $N" \
             --notes "${{ github.event.head_commit.message }}"
+      - name: Guardar APK en el repo (apk/caos.apk)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          F=apk/caos.apk
+          SHA=$(gh api repos/${{ github.repository }}/contents/$F --jq .sha 2>/dev/null || true)
+          base64 -w0 caos-v${{ github.run_number }}.apk | jq -Rs --arg m "APK 3D - build ${{ github.run_number }}" --arg s "$SHA" '{message:$m,content:.} + (if $s=="" then {} else {sha:$s} end)' > body.json
+          gh api -X PUT repos/${{ github.repository }}/contents/$F --input body.json
