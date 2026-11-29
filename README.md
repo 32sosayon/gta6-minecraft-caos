@@ -9,3 +9,9 @@ Juego/animación de caos en 3D: ciudad infinita, destrucción, coches, mods (Wit
 - ♪ TikTok: https://www.tiktok.com/@32sosayon
 
 Hecho por **32sosayon**.
+
+## Jugar en Android
+Descarga el APK directo desde el repo: [apk/caos.apk](apk/caos.apk) (botón *Download raw file*) o desde [Releases](../../releases/latest). Instálalo permitiendo "orígenes desconocidos".
+
+## Jugar en PC
+Doble clic en `jugar.bat`.
