@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>GTA VI x MINECRAFT — CAOS</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>CAOS VOXEL — CAOS</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh;cursor:crosshair}</style></head>
 <body><a href="index.html" style="position:fixed;left:8px;top:8px;z-index:99;background:#000b;color:#fff;padding:6px 10px;border-radius:8px;font:bold 12px Arial;text-decoration:none">← MENÚ 3D</a><canvas id="c"></canvas>
 <script>
@@ -70,7 +70,7 @@ function boom(x,y,r,team,z=.3){
 function hit(e,d){if(e.dead)return;e.hp-=d;e.hf=.12;if(e.hp<=0)kill(e)}
 function kill(e){if(e.dead)return;e.dead=true;score+=e.t==='wither'||e.t==='dragon'?5000:300;
  if(e.t==='creeper')boom(e.x,e.y,3,'c');
- else if(e.t==='wither'||e.t==='dragon'){boom(e.x,e.y,6,'f',e.z);fx(e.x,e.y,e.z,60,e.t==='dragon'?'purple':'fire',8);say(e.t==='wither'?'WITHER DERROTADO':'DRAGÓN DERROTADO');
+ else if(e.t==='wither'||e.t==='dragon'){boom(e.x,e.y,6,'f',e.z);fx(e.x,e.y,e.z,60,e.t==='dragon'?'purple':'fire',8);say(e.t==='wither'?'SEGADOR DERROTADO':'DRAGÓN DERROTADO');
   later(8,()=>{if(ents.filter(q=>q.t===e.t&&!q.dead).length<1&&time>60)spawnKind(e.t,hero.x+rnd(-6,6),hero.y+rnd(-6,6))})}
  else{fx(e.x,e.y,e.z+.5,18,'fire',3);debris(e.x,e.y,e.z+.5,'#555',4)}}
 /* ---------- héroe ---------- */
@@ -86,7 +86,7 @@ const keys={};
 addEventListener('keydown',e=>{if(!ac)try{ac=new AudioContext()}catch(_){}keys[e.key.toLowerCase()]=1;idle=0;
  if(e.key>='1'&&e.key<='9')sel=+e.key-1;if(e.code==='Space'){throwTNT();e.preventDefault()}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-const SLOTS=[['TNT','tnt','#d33'],['WITHER','wither','#333'],['DRAGÓN','dragon','#8a2be2'],['CREEPER','creeper','#4c4'],['POLICÍA','cop','#36c'],['HELI','heli','#789'],['METEORO','meteor','#f80'],['ZOMBIS','zombie','#6a8'],['RAYO','bolt','#ee4']];
+const SLOTS=[['TNT','tnt','#d33'],['SEGADOR','wither','#333'],['DRAGÓN','dragon','#8a2be2'],['ESTALLÓN','creeper','#4c4'],['POLICÍA','cop','#36c'],['HELI','heli','#789'],['METEORO','meteor','#f80'],['ZOMBIS','zombie','#6a8'],['RAYO','bolt','#ee4']];
 const hot=()=>{const s=54;return{x:W/2-s*4.5,y:H-s-14,s}};
 cv.addEventListener('mousedown',e=>{if(!ac)try{ac=new AudioContext()}catch(_){}idle=0;
  const h=hot();if(e.clientY>h.y&&e.clientX>h.x&&e.clientX<h.x+h.s*9){sel=Math.floor((e.clientX-h.x)/h.s);return}
@@ -100,8 +100,8 @@ function spawnKind(k,x,y){x=cl(x,1.5,N-1.5);y=cl(y,1.5,N-1.5);const z=gh(x,y);
  case'zombie':for(let i=0;i<5;i++)ents.push({t:'zombie',x:cl(x+rnd(-1,1),1,N-1),y:cl(y+rnd(-1,1),1,N-1),z,hp:10,sp:rnd(.9,1.4)});break;
  case'cop':ents.push({t:'cop',x,y,z,hp:22});break;
  case'heli':ents.push({t:'heli',x,y,z:5.5,hp:45,a:rnd(0,6),cd:1,top:1});break;
- case'wither':ents.push({t:'wither',x,y,z:4,hp:170,mx:170,cd:2,top:1});boom(x,y,4.5,'f',4);say('¡WITHER INVOCADO!');break;
- case'dragon':ents.push({t:'dragon',a:rnd(0,6.28),cx:x,cy:y,x,y,z:6,hp:230,mx:230,cd:3,cc:0,top:1});say('¡ENDER DRAGON EN LA CIUDAD!');break;
+ case'wither':ents.push({t:'wither',x,y,z:4,hp:170,mx:170,cd:2,top:1});boom(x,y,4.5,'f',4);say('¡SEGADOR INVOCADO!');break;
+ case'dragon':ents.push({t:'dragon',a:rnd(0,6.28),cx:x,cy:y,x,y,z:6,hp:230,mx:230,cd:3,cc:0,top:1});say('¡DRAGÓN DEL VACÍO EN LA CIUDAD!');break;
  case'meteor':ents.push({t:'meteor',x:x+7.3,y:y+7.3,z:22,vx:-4,vy:-4,vz:-12});break;
  case'bolt':ents.push({t:'bolt',x,y,z:0,life:.3,pts:null});boom(x,y,1.8,'p');break}}
 function proj(k,x,y,z,tx,ty,T,r,team,extra){ents.push(Object.assign({t:'proj',k,x,y,z,vx:(tx-x)/T,vy:(ty-y)/T,vz:-z/T,life:T+.3,r,team},extra))}
@@ -253,10 +253,10 @@ var hud=function(){
  ctx.fillStyle='#ffd23f';ctx.fillRect(mx+hero.x*4-3,my+hero.y*4-3,6,6);
  // bosses
  let bi=0;for(const e of ents){if((e.t==='wither'||e.t==='dragon')&&!e.dead){const w=Math.min(420,W*.4),x=W/2-w/2,y=18+bi*30;bi++;
-  ctx.fillStyle='#000';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(e.t==='wither'?'WITHER':'ENDER DRAGON',W/2,y);ctx.fillStyle='#000';ctx.fillRect(x,y+4,w,10);ctx.fillStyle=e.t==='wither'?'#8a2be2':'#d946ef';ctx.fillRect(x+1,y+5,(w-2)*Math.max(0,e.hp/e.mx),8)}}
+  ctx.fillStyle='#000';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(e.t==='wither'?'SEGADOR':'DRAGÓN DEL VACÍO',W/2,y);ctx.fillStyle='#000';ctx.fillRect(x,y+4,w,10);ctx.fillStyle=e.t==='wither'?'#8a2be2':'#d946ef';ctx.fillRect(x+1,y+5,(w-2)*Math.max(0,e.hp/e.mx),8)}}
  // mensaje
  if(msg){const k=Math.min(1,msg.age*6,(msg.dur-msg.age)*4);ctx.globalAlpha=Math.max(0,k);txt(msg.t,W/2,H*.22+bi*0,Math.min(64,W/14),'#fff','center');ctx.globalAlpha=1}
- if(time<5){ctx.globalAlpha=Math.min(1,(5-time));txt('GRAND THEFT AUTO VI',W/2,H*.4,Math.min(72,W/11),'#ff4fa3','center');txt('× MINECRAFT × MODS',W/2,H*.4+60,Math.min(40,W/18),'#7ff0ff','center');ctx.globalAlpha=1}
+ if(time<5){ctx.globalAlpha=Math.min(1,(5-time));txt('CAOS VOXEL',W/2,H*.4,Math.min(72,W/11),'#ff4fa3','center');txt('× VOXEL × MODS',W/2,H*.4+60,Math.min(40,W/18),'#7ff0ff','center');ctx.globalAlpha=1}
  // hotbar
  const h=hot();for(let i=0;i<9;i++){const x=h.x+i*h.s;ctx.fillStyle='rgba(60,60,60,.85)';ctx.fillRect(x,h.y,h.s,h.s);ctx.strokeStyle=i===sel?'#fff':'#222';ctx.lineWidth=i===sel?4:2;ctx.strokeRect(x+2,h.y+2,h.s-4,h.s-4);
   ctx.fillStyle=SLOTS[i][2];ctx.fillRect(x+13,h.y+9,28,28);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+13,h.y+27,28,10);
@@ -280,7 +280,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);render()
 /* ---------- guion ---------- */
 later(.5,()=>say('BIENVENIDO A LEONIDA... DE BLOQUES',2.5));
 later(3,()=>{say('¡TNT!',1.5);for(let i=0;i<4;i++)spawnKind('tnt',hero.x+rnd(-5,5),hero.y+rnd(-5,5))});
-later(7,()=>{say('¡CREEPERS! ssSSSS',2);for(let i=0;i<6;i++){const a=rnd(0,6.28);spawnKind('creeper',hero.x+Math.cos(a)*8,hero.y+Math.sin(a)*8)}});
+later(7,()=>{say('¡ESTALLONES! ssSSSS',2);for(let i=0;i<6;i++){const a=rnd(0,6.28);spawnKind('creeper',hero.x+Math.cos(a)*8,hero.y+Math.sin(a)*8)}});
 later(11,()=>{heat=50;say('BUSCADO POR LA POLICÍA',2)});
 later(15,()=>spawnKind('wither',hero.x+6,hero.y-6));
 later(27,()=>{say('¡LLUVIA DE METEORITOS!');for(let i=0;i<9;i++)later(i*.45,()=>spawnKind('meteor',hero.x+rnd(-9,9),hero.y+rnd(-9,9)))});

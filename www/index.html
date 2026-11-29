@@ -178,7 +178,7 @@ function snd(v){if(!ac||time-lastS<.05)return;lastS=time;const d=1.1,b=ac.create
 let time=0,score=0,heat=0,idle=99,yaw=0,pitch=-.18,mode=0,sel=1,shake=0,flashA=0,locked=false,msgT=0,dirT=45,last=performance.now(),camDist=5.5,recoil=0,GR=24,jet=false,night=0,nightT=0,crashCamOn=true,cut=null,cutCD=0,tscale=1,camShot=0,shotT=0,shotA=0,carT=0,maxDist=0;
 const keys={},joy={x:0,z:0},timers=[];const later=(s,f)=>timers.push({t:s,f});
 const camTarget=V3(39,2,39),camPos=V3(0,10,0),gold=new Set();
-const SLOTS=[['TNT','tnt','#d33'],['WITHER','wither','#333'],['DRAGÓN','dragon','#8a2be2'],['CREEPER','creeper','#4c4'],['POLICÍA','cop','#36c'],['HELI','heli','#789'],['METEORO','meteor','#f80'],['ZOMBIS','zombie','#6a8'],['RAYO','bolt','#ee4']];
+const SLOTS=[['TNT','tnt','#d33'],['SEGADOR','wither','#333'],['DRAGÓN','dragon','#8a2be2'],['ESTALLÓN','creeper','#4c4'],['POLICÍA','cop','#36c'],['HELI','heli','#789'],['METEORO','meteor','#f80'],['ZOMBIS','zombie','#6a8'],['RAYO','bolt','#ee4']];
 SLOTS.forEach((s,i)=>{const d=document.createElement('div');d.className='sl';d.innerHTML=`<u>${i+1}</u><b style="background:${s[2]}"></b>${s[0]}`;d.onclick=e=>{sel=i;e.stopPropagation()};$('hot').appendChild(d)});
 function say(t,dur=2.4){const m=$('msg');m.textContent=t;m.style.opacity=1;msgT=dur}
 /* ================= humanos ================= */
@@ -306,7 +306,7 @@ function boom(x,y,z,r,team){shake=Math.min(2,shake+r*.09);flashA=Math.min(.3,fla
 function hurt(f,d){if(f.dead)return;f.hp-=d;f.hf=.15;if(f.hp<=0)killFoe(f)}
 function killFoe(f){if(f.dead)return;f.dead=true;score+=f.t==='wither'||f.t==='dragon'?5000:400;scene.remove(f.g);
  if(f.t==='creeper')boom(f.x,f.y||0,f.z,7,'c');
- else if(f.t==='wither'||f.t==='dragon'){boom(f.x,f.y,f.z,16,'f');for(let i=0;i<120;i++)fire(f.x,f.y,f.z,rnd(-22,22),rnd(-6,22),rnd(-22,22),rnd(1,2.8),rnd(2,5),f.t==='dragon'?1:2);say(f.t==='wither'?'WITHER DERROTADO':'ENDER DRAGON DERROTADO');later(14,()=>{if(time>60&&!foes.some(q=>q.t===f.t))spawn(f.t,hero.x+rnd(-40,40),hero.z+rnd(-40,40))})}
+ else if(f.t==='wither'||f.t==='dragon'){boom(f.x,f.y,f.z,16,'f');for(let i=0;i<120;i++)fire(f.x,f.y,f.z,rnd(-22,22),rnd(-6,22),rnd(-22,22),rnd(1,2.8),rnd(2,5),f.t==='dragon'?1:2);say(f.t==='wither'?'SEGADOR DERROTADO':'DRAGÓN DEL VACÍO DERROTADO');later(14,()=>{if(time>60&&!foes.some(q=>q.t===f.t))spawn(f.t,hero.x+rnd(-40,40),hero.z+rnd(-40,40))})}
  else if(f.t==='cop'){wreckObj(f.g,f.x,f.z,f.vx||0,f.vz||0);boom(f.x,1,f.z,6,'f')}
  else boom(f.x,f.y||1,f.z,3,'f')}
 /* ================= NPC ================= */
@@ -374,7 +374,7 @@ function inspectNpc(){let b=null,bd=9;for(const p of npcs){if(p.dead)continue;co
  const c=$('card');if(!b){c.style.display='none';return}
  const th=b.sayT>0?b.say:pick(IDLE);c.innerHTML=`👤 <b>${b.name}</b>, ${b.age} años<br>${b.job} · hoy ${b.desc}<br>${b.fam}${b.hurt?' · <b style="color:#ff6b6b">herido</b>':''}${b.buddy?' · va acompañado':''}<br><i>«${th}»</i>`;c.style.display='block';clearTimeout(inspectNpc.t);inspectNpc.t=setTimeout(()=>c.style.display='none',6500)}
 function lifeEv(){const cand=npcs.filter(p=>!p.dead&&Math.hypot(p.x-hero.x,p.z-hero.z)<70);if(!cand.length)return;const p=pick(cand),n=p.name.split(' ')[0];
- const ev=pick([[`${p.name} (${p.job}) encontró $50 en la acera`,'¡Qué suerte!'],[`${p.name} acaba de recibir un ascenso`,'¡Me ascendieron!'],[`${p.name} se comprometió hoy`,'¡Dijo que sí!'],[`${p.name} perdió el bus por 10 segundos`,'¡No puede ser!'],[`${p.name} publicó un video que ya tiene 1.000 likes`,'Mil likes…'],[`${p.name} cree haber visto a Herobrine`,'Juro que lo vi']]);
+ const ev=pick([[`${p.name} (${p.job}) encontró $50 en la acera`,'¡Qué suerte!'],[`${p.name} acaba de recibir un ascenso`,'¡Me ascendieron!'],[`${p.name} se comprometió hoy`,'¡Dijo que sí!'],[`${p.name} perdió el bus por 10 segundos`,'¡No puede ser!'],[`${p.name} publicó un video que ya tiene 1.000 likes`,'Mil likes…'],[`${p.name} cree haber visto a El Observador`,'Juro que lo vi']]);
  news('📰 '+ev[0]);npcSay(p,ev[1],4)}
 const bubs=[];for(let i=0;i<6;i++){const d=document.createElement('div');d.className='bub';document.body.appendChild(d);bubs.push(d)}
 const _bv=new THREE.Vector3();
@@ -444,16 +444,16 @@ function spawn(k,x,z){const y=topAt(x,z);
  case'wither':{const g=new THREE.Group(),dk=stdM(0x1c1c20,.5,.3),bn=stdM(0x777777,.6),eye=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x7aa8ff,emissiveIntensity:4});
   const skull=(sx,sy,s)=>{const q=new THREE.Group(),h=new THREE.Mesh(geo(s,s,s),dk),e1=new THREE.Mesh(geo(s*.22,s*.18,.1),eye),e2=e1.clone(),m=new THREE.Mesh(geo(s*.5,s*.15,.1),stdM(0x050505));e1.position.set(-s*.25,s*.1,s/2);e2.position.set(s*.25,s*.1,s/2);m.position.set(0,-s*.25,s/2);q.add(h,e1,e2,m);q.position.set(sx,sy,0);return q};
   g.add(skull(0,5.5,2.6),skull(-3,4.8,1.9),skull(3,4.8,1.9));const sp=new THREE.Mesh(geo(.5,5,.5),bn);sp.position.y=2.5;g.add(sp);for(let i=0;i<3;i++){const rb2=new THREE.Mesh(geo(4.5,.35,.5),bn);rb2.position.y=1.6+i*1.1;g.add(rb2)}const tl=new THREE.Mesh(geo(.4,2.4,.4),bn);tl.position.y=-.4;g.add(tl);g.scale.setScalar(2.2);g.traverse(q=>{if(q.isMesh)q.castShadow=true});
-  g.position.set(x,24,z);scene.add(g);foes.push({t:'wither',g,x,y:24,z,hp:240,mx:240,cd:2,rad:9});boom(x,24,z,15,'f');say('¡WITHER INVOCADO!');break}
+  g.position.set(x,24,z);scene.add(g);foes.push({t:'wither',g,x,y:24,z,hp:240,mx:240,cd:2,rad:9});boom(x,24,z,15,'f');say('¡SEGADOR INVOCADO!');break}
  case'dragon':{const g=new THREE.Group(),segs=[],dm2=stdM(0x15101e,.35,.5),dl=stdM(0x2d1e44,.4,.5);
   for(let i=0;i<16;i++){const s=i===0?4.2:3.6-i*.12,m=new THREE.Mesh(geo(s,s*.9,s*1.1),i%2?dm2:dl);m.castShadow=true;g.add(m);segs.push(m)}
   const eM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xd060ff,emissiveIntensity:5});const e1=new THREE.Mesh(geo(.7,.5,.2),eM),e2=e1.clone();e1.position.set(-1,.5,2.1);e2.position.set(1,.5,2.1);segs[0].add(e1,e2);
   const wings=[];for(const s of[-1,1]){const w=new THREE.Group(),wm=new THREE.Mesh(geo(12,.25,5),new THREE.MeshStandardMaterial({color:0x2a1440,metalness:.3,roughness:.5,emissive:0x2a0a50,emissiveIntensity:.6,side:THREE.DoubleSide}));wm.position.x=s*6;w.add(wm);segs[3].add(w);wings.push([w,s])}
-  scene.add(g);foes.push({t:'dragon',g,segs,wings,a:rnd(0,6),cx:x,cz:z,x,y:30,z,hp:320,mx:320,cd:3,cc:0,rad:6});say('¡ENDER DRAGON EN LA CIUDAD!');break}
+  scene.add(g);foes.push({t:'dragon',g,segs,wings,a:rnd(0,6),cx:x,cz:z,x,y:30,z,hp:320,mx:320,cd:3,cc:0,rad:6});say('¡DRAGÓN DEL VACÍO EN LA CIUDAD!');break}
  case'meteor':{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(2,1),new THREE.MeshStandardMaterial({color:0x331a10,emissive:0xff5500,emissiveIntensity:3,roughness:.8}));m.position.set(x+90,y+170,z+90);scene.add(m);projs.push({m,v:V3(-45,-85,-45),k:'meteor',r:15,team:'p',life:6});break}
  case'bolt':{const pts=[];for(let i=0;i<=14;i++)pts.push(V3(x+rnd(-2,2)*(i>0),150-i*(150/14),z+rnd(-2,2)*(i>0)));pts[14].set(x,0,z);
   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xcfe8ff}));scene.add(l);flashA=.3;later(.25,()=>scene.remove(l));boom(x,1,z,6,'p');break}
- case'herobrine':{const h=human({bro:1,skin:0xc89070,shirt:0x2aa5b8,pants:0x3a3a9a,hair:0x3a2414});const a=Math.atan2(hero.x-x,hero.z-z);h.g.position.set(x,topAt(x,z),z);h.g.rotation.y=a;scene.add(h.g);say('...HEROBRINE TE OBSERVA...',3);for(const p of npcs){p.panic=8;p.fx=x;p.fz=z}
+ case'herobrine':{const h=human({bro:1,skin:0xc89070,shirt:0x2aa5b8,pants:0x3a3a9a,hair:0x3a2414});const a=Math.atan2(hero.x-x,hero.z-z);h.g.position.set(x,topAt(x,z),z);h.g.rotation.y=a;scene.add(h.g);say('...EL OBSERVADOR TE OBSERVA...',3);for(const p of npcs){p.panic=8;p.fx=x;p.fz=z}
   later(3.2,()=>{for(let i=0;i<5;i++)spawn('bolt',x+rnd(-12,12),0,z+rnd(-12,12));scene.remove(h.g);fireball(x,2,z,5);say('(desapareció)',1.5)});break}}}
 function fireProj(k,p,tx,ty,tz,T,r,team,color){const m=new THREE.Mesh(k==='skull'?geo(.9,.9,.9):new THREE.SphereGeometry(.7,10,10),new THREE.MeshStandardMaterial({color:k==='skull'?0x111111:0x000000,emissive:color,emissiveIntensity:4}));m.position.copy(p);scene.add(m);
  projs.push({m,v:V3((tx-p.x)/T,(ty-p.y)/T,(tz-p.z)/T),k,r,team,life:T+1,col:color})}
@@ -537,7 +537,7 @@ function update(dt,raw){time+=dt;idle+=raw;cutCD=Math.max(0,cutCD-raw);
  updCam(dt,raw);sky.position.copy(cam.position);fin.uniforms.t.value=time%10;fin.uniforms.fl.value=flashA*.5}
 function hud(dt){updBubbles();$('money').textContent='$'+score.toLocaleString();const st=Math.min(5,Math.floor(heat/20));let s='';for(let i=0;i<5;i++)s+=`<span style="color:${i<st?(Math.floor(time*5)%2?'#ffd23f':'#ff8a00'):'rgba(255,255,255,.25)'}">★</span>`;$('stars').innerHTML=s;
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
- let b='';for(const f of foes)if(f.t==='wither'||f.t==='dragon')b+=`${f.t==='wither'?'WITHER':'ENDER DRAGON'}<div class="bar"><i style="width:${Math.max(0,f.hp/f.mx*100)}%;background:${f.t==='wither'?'#8a2be2':'#d946ef'}"></i></div>`;$('boss').innerHTML=b;
+ let b='';for(const f of foes)if(f.t==='wither'||f.t==='dragon')b+=`${f.t==='wither'?'SEGADOR':'DRAGÓN DEL VACÍO'}<div class="bar"><i style="width:${Math.max(0,f.hp/f.mx*100)}%;background:${f.t==='wither'?'#8a2be2':'#d946ef'}"></i></div>`;$('boss').innerHTML=b;
  const au=isAuto();$('cam').innerHTML=(au?'CÁMARA: CINEMÁTICA (DEMO)':mode===1?'CÁMARA: PRIMERA PERSONA':'CÁMARA: TERCERA PERSONA')+`<br>MUNDO INFINITO · ${Math.round(maxDist)} m explorados`+(night>.5?'<br>🌙 NOCHE':'');
  Array.from($('hot').children).forEach((e,i)=>e.classList.toggle('on',i===sel));$('cross').style.opacity=!au&&!cut?1:0;
  const nc=nearestCar(7);$('prompt').textContent=!au&&!veh&&nc?'E · ROBAR COCHE':!au&&veh?'E · BAJAR':'';$('speed').textContent=veh?Math.round(Math.abs(veh.sp)*3.6)+' km/h':'';
@@ -597,7 +597,7 @@ if(Q.get('rec')){setTimeout(()=>{toggleRec();setTimeout(()=>toggleRec(),+Q.get('
 /* ================= guion ================= */
 later(.8,()=>say('MUNDO INFINITO · BIENVENIDO A LEONIDA... DE BLOQUES',3));
 later(4,()=>{say('¡TNT!',1.6);for(let i=0;i<5;i++)spawn('tnt',hero.x+rnd(-25,25),hero.z+rnd(-25,25))});
-later(9,()=>{say('¡CREEPERS! ssSSSS',2);for(let i=0;i<6;i++){const a=rnd(0,6.28);spawn('creeper',hero.x+Math.cos(a)*40,hero.z+Math.sin(a)*40)}});
+later(9,()=>{say('¡ESTALLONES! ssSSSS',2);for(let i=0;i<6;i++){const a=rnd(0,6.28);spawn('creeper',hero.x+Math.cos(a)*40,hero.z+Math.sin(a)*40)}});
 later(13,()=>{heat=50;say('BUSCADO POR LA POLICÍA',2)});
 later(17,()=>spawn('wither',hero.x+30,hero.z-30));
 later(32,()=>{say('¡LLUVIA DE METEORITOS!');for(let i=0;i<10;i++)later(i*.5,()=>spawn('meteor',hero.x+rnd(-50,50),hero.z+rnd(-50,50)))});

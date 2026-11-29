@@ -1,6 +1,6 @@
-# GTA VI × Minecraft — CAOS
+# GTA VI × Voxel — CAOS
 
-Juego/animación de caos en 3D: ciudad infinita, destrucción, coches, mods (Wither, Ender Dragon…).
+Juego/animación de caos en 3D: ciudad infinita, destrucción, coches, mods (Segador, Dragón del Vacío…).
 
 **Descarga el APK:** pestaña *Releases* de este repositorio (cada versión se compila sola).
 

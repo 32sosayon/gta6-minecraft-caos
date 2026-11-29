@@ -272,7 +272,7 @@ const STORY=[
   {l:['Dani: Soy Dani, piloto. Hay una carrera callejera esta noche. Si terminas, te presento al jefe.'],t:'race',pay:3000}]},
  {n:'Cap. 4 · Traición',steps:[
   {l:['Mika: El jefe nos vendió... ¡y soltó una plaga zombi! Elimina a 6.'],t:'kill',n:6,pay:4000},
-  {l:['Mika: Ahora viene el cabecilla. ¡Es un Wither! Acaba con él.'],t:'boss',boss:'wither',pay:15000}]},
+  {l:['Mika: Ahora viene el cabecilla. ¡Es un Segador! Acaba con él.'],t:'boss',boss:'wither',pay:15000}]},
  {n:'Cap. 5 · El Velo',steps:[
   {l:['Entidad: Hiciste mucho ruido. Algo te llama.','Entidad: Busca el portal violeta.'],t:'portal',pay:5000},
   {l:['Dios: Aún no has visto todo. Otro portal.'],t:'portal',pay:15000},
