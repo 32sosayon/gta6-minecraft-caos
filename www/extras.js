@@ -217,7 +217,7 @@ function updBeacons(dt){const want=!trip&&(gmode==='libre'||gmode==='caos')&&!mi
   if(!b){const s=beaconSpot();if(s){const g=mkBeam(BCOL[t]);g.position.set(s[0],0,s[1]);beacons.push({t,x:s[0],z:s[1],g})}}}
  for(const b of beacons){b.g.rotation.y+=dt;if(Math.hypot(b.x-hero.x,b.z-hero.z)<4.5){startMission(b.t,b);break}}}
 function endMission(silent){if(mis&&mis.g)scene.remove(mis.g);mis=null;if(race){endRace()}}
-function startMission(t,b){if(b){scene.remove(b.g);beacons.splice(beacons.indexOf(b),1)}
+function startMission(t,b){if(t==='store'||t==='bank'){if(b){scene.remove(b.g);beacons.splice(beacons.indexOf(b),1)}startRob(t,b);return}if(b){scene.remove(b.g);beacons.splice(beacons.indexOf(b),1)}
  if(t==='race'){startRace();return}
  if(t==='portal'){startTrip(5000);return}
  if(t==='delivery'){const x0=hero.x,z0=hero.z;let bx=roadC(x0+rn(-220,220)),bz=roadC(z0+rn(-220,220));let d=Math.hypot(bx-x0,bz-z0);if(d<120){bx=roadC(x0+(Math.random()<.5?-1:1)*180);bz=roadC(z0+(Math.random()<.5?-1:1)*108);d=Math.hypot(bx-x0,bz-z0)}
@@ -267,7 +267,7 @@ function playStep(t,st,k){const bar=(st>>4)&3,r=ROOT[bar],q=st&15,kick=()=>tn(t,
 setInterval(()=>{if(!AC||station===0||!veh){nxT=0;return}if(AC.state==='suspended')AC.resume();if(nxT<AC.currentTime)nxT=AC.currentTime+.05;const spb=60/STN[station][1]/4;while(nxT<AC.currentTime+.25){playStep(nxT,stp++,station);nxT+=spb}},60);
 function nextStation(){acInit();if(!AC)return;station=(station+1)%STN.length;say('📻 '+STN[station][0],1.4)}
 /* ---------- radio / llamadas ---------- */
-function radio(lines,gap=4.5){callQ.push(...(Array.isArray(lines)?lines:[lines]).map(l=>[l,gap]))}
+function radio(lines,gap=4.5){const a=Array.isArray(lines)?lines:[lines];speakTxt(a[0]);callQ.push(...a.map(l=>[l,gap]))}
 function updCall(dt){if(callT>0){callT-=dt;if(callT<=0&&!callQ.length)callEl.style.display='none'}
  if(callT<=0&&callQ.length){const[l,g]=callQ.shift();const i=l.indexOf(':');callEl.innerHTML=(i>0&&i<16?`<b>📞 ${l.slice(0,i)}</b>${l.slice(i)}`:'📻 '+l).replace(/</g,m=>m);callEl.style.display='block';callT=g}}
 function pickSpot(a,b){for(let i=0;i<40;i++){const r=rn(a,b),an=rn(0,6.28),x=roadC(hero.x+Math.cos(an)*r),z=roadC(hero.z+Math.sin(an)*r);if(topAt(x,z)<.5&&Math.hypot(x-hero.x,z-hero.z)>a*.6)return[x,z]}return[roadC(hero.x+a),roadC(hero.z)]}
@@ -372,7 +372,8 @@ function localReply(p,k){const f=first(p),m=p.mem&&p.mem.length?p.mem[p.mem.leng
 const TQ=[['Saludar','saludo','Hola, ¿qué tal?'],['¿Qué viste?','visto','¿Qué has visto hoy por aquí?'],['Un consejo','consejo','Dame un consejo para ganar dinero.'],['Amenazar','amenaza','¡Dame tu cartera o sufrirás!'],['Dar $50','regalo','Toma $50, para ti.']];
 let talkNpcP=null;
 function openTalk(){let b=null,bd=8;for(const p of npcs){if(p.dead)continue;const d=Math.hypot(p.x-hero.x,p.z-hero.z);if(d<bd){bd=d;b=p}}if(!b)return;talkNpcP=b;talkOpen=true;document.exitPointerLock&&document.exitPointerLock();$('card').style.display='none';
- talkEl.innerHTML=`<b>👤 ${b.name}</b> · ${b.age} años · ${b.job} · <i>${mood(b)}</i><div class="rep" id="xrep">${npcSay0(b)}</div>`+TQ.map((q,i)=>`<button data-i="${i}">${i+1}. ${q[0]}</button>`).join('')+'<button data-i="x">Esc. Cerrar</button><div class="tg">NPC con IA gratuita (Pollinations). Si no hay internet responde en modo local.</div>';talkEl.style.display='block';
+ talkEl.innerHTML=`<b>👤 ${b.name}</b> · ${b.age} años · ${b.job} · <i>${mood(b)}</i><div class="rep" id="xrep">${npcSay0(b)}</div>`+TQ.map((q,i)=>`<button data-i="${i}">${i+1}. ${q[0]}</button>`).join('')+'<div style="display:flex;gap:6px;margin-top:6px"><input id="xin" placeholder="Escribe y ENTER (habla con el NPC)" style="flex:1;padding:6px;border-radius:6px;border:1px solid #7ff0ff;background:#000;color:#fff;font:14px Arial"></div><button data-i="x">Esc. Cerrar</button><div class="tg">NPC con IA gratuita (Pollinations). Si no hay internet responde en modo local.</div>';talkEl.style.display='block';
+ {const xi=$('xin');xi.addEventListener('keydown',e2=>{if(e2.key==='Enter'&&xi.value.trim()){freeTalk(xi.value.trim());xi.value=''}e2.stopPropagation()});setTimeout(()=>xi.focus(),30)}
  talkEl.onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==='x')closeTalk();else if(i!==undefined)ask(+i)}}
 const npcSay0=p=>`«${p.sayT>0&&p.say?p.say:'...'}»`;
 function closeTalk(){talkOpen=false;talkEl.style.display='none';idle=0}
@@ -405,10 +406,10 @@ function drawMenu(){menu.innerHTML=`<div class="xbox"><h1>CAOS VOXEL · ELIGE TU
  <h2>MODO DE JUEGO</h2><div class="xgrid">${MODES.map(m=>`<div class="xb ${sel.m===m[0]?'on':''}" data-m="${m[0]}"><b>${m[1]}</b>${m[2]}</div>`).join('')}</div>
  <h2>MAPA / ESTILO</h2><div class="xgrid">${Object.keys(THEMES).map(k=>`<div class="xb ${sel.t===k?'on':''}" data-t="${k}"><b>${THEMES[k].n}</b>${THEMES[k].d}</div>`).join('')}</div>
  <h2>VISTA (3D y 2D)</h2><div class="xgrid">${VIEWS.map((v,i)=>`<div class="xb ${sel.v===i?'on':''}" data-v="${i}"><b>${v[0]}</b></div>`).join('')}</div>
- <div class="xbar"><button class="xplay" id="xgo">▶ JUGAR</button><button class="xplay alt" id="xsh">🛒 TIENDA</button><button class="xplay alt" id="x2d">🕹 VERSIÓN 2D CLÁSICA</button></div></div>`}
+ <div class="xbar"><button class="xplay" id="xgo">▶ JUGAR</button><button class="xplay alt" id="xsh">🛒 TIENDA</button><button class="xplay alt" id="xlore">📜 LORE</button><button class="xplay alt" id="x2d">🕹 VERSIÓN 2D CLÁSICA</button></div></div>`}
 menu.onclick=e=>{const b=e.target.closest('.xb');if(b){if(b.dataset.m)sel.m=b.dataset.m;if(b.dataset.t)sel.t=b.dataset.t;if(b.dataset.v!==undefined)sel.v=+b.dataset.v;const sc=menu.scrollTop;drawMenu();menu.scrollTop=sc;return}
  if(e.target.id==='xgo'){closeMenu();applyTheme(sel.t);viewMode=sel.v;mode=viewMode===1?1:0;SAVE.view=sel.v;setMode(sel.m)}
- if(e.target.id==='xsh')openShop();if(e.target.id==='x2d')location.href='classic2d.html'};
+ if(e.target.id==='xsh')openShop();if(e.target.id==='xlore')showLore();if(e.target.id==='x2d')location.href='classic2d.html'};
 function openMenu(){shopOpen&&closeShop();menuOpen=true;document.exitPointerLock&&document.exitPointerLock();sel={m:gmode,t:THK,v:viewMode};drawMenu();menu.style.display='block'}
 function closeMenu(keep){menuOpen=false;menu.style.display='none';if(!keep)idle=0}
 function clearEnts(){for(const f of foes)scene.remove(f.g);foes.length=0;for(const p of projs)scene.remove(p.m);projs.length=0}
@@ -425,6 +426,9 @@ update=function(dt,raw){
  idle=0;
  const au=isAuto();if(au)score=keepScore;else keepScore=score;
  if(wasAuto&&!au){resetToStreet();if(!menuOpen)say('¡Tú controlas!',1.5)}wasAuto=au;
+ if(SAVE.cyc&&gmode!=='caos'){const ph=(time%480)/480;nightT=(ph>.62&&ph<.92)?1:0}
+ if(SAVE.easy&&!rob&&heat>18)heat=18;
+ updRob(raw);updPet(raw);
  const tgt=bt.on&&!cut?.25:1;btK+=(tgt-btK)*Math.min(1,raw*8);
  if(bt.on){bt.en-=14*raw;if(bt.en<=0){bt.en=0;bt.on=false;bt.auto=false}}else bt.en=Math.min(btCap(),bt.en+3*raw);
  bt.v+=((bt.on?1:0)-bt.v)*Math.min(1,raw*6);
@@ -455,6 +459,7 @@ hud=function(dt){_hud(dt);
   for(const b of beacons)mk2(b.x,b.z,'#'+BCOL[b.t].toString(16).padStart(6,'0'));if(mis&&mis.t==='delivery')mk2(mis.x,mis.z,'#40a0ff');if(sto&&sto.x!==undefined)mk2(sto.x,sto.z,'#ffe040');if(race&&race.pts[race.idx])mk2(race.pts[race.idx].x,race.pts[race.idx].z,'#ffa020');if(veh)mk2(veh.x,veh.z,'#fff')}};
 /* ---------- entrada ---------- */
 window.addEventListener('keydown',e=>{
+ if(e.target&&e.target.id==='xin'&&e.key!=='Escape')return;
  if(menuOpen||shopOpen||talkOpen){const k=e.key.toLowerCase();
   if(talkOpen&&k>='1'&&k<='5')ask(+k-1);else if(k==='escape'||(k==='m'&&menuOpen)||(k==='b'&&shopOpen)){if(menuOpen)closeMenu();else if(shopOpen)closeShop();else closeTalk()}
   e.stopImmediatePropagation();e.preventDefault();return}
@@ -465,19 +470,70 @@ window.addEventListener('keydown',e=>{
 },true);
 window.addEventListener('keydown',e=>{if(menuOpen||shopOpen||talkOpen||(e.target&&e.target.id==='cheat'))return;const k=e.key.toLowerCase();
  if(k==='v'){viewMode=(viewMode+1)%5;mode=viewMode===1?1:0;say(VIEWS[viewMode][0],1.2)}
- else if(k==='q')toggleBT();else if(k==='x')dive();else if(k==='h'){weapon=(weapon+1)%3;say(['COHETES','PISTOLAS','SUBFUSIL'][weapon],1)}
+ else if(k==='q')toggleBT();else if(k==='x')dive();else if(k==='h'){do weapon=(weapon+1)%3;while(!ownW(weapon));say(['COHETES','PISTOLAS','SUBFUSIL'][weapon],1)}
  else if(k==='n'){ownCar(hero.x+Math.sin(hero.rot)*4,hero.z+Math.cos(hero.rot)*4,hero.rot,SAVE.car);say('Tu '+TY[SAVE.car].n,1.4)}
  else if(k==='t')openTalk();else if(k==='y')nextStation()});
 document.addEventListener('mousedown',e=>{if(e.button===0&&locked)firing=true});document.addEventListener('mouseup',e=>{if(e.button===0)firing=false});
 $('xbM').onclick=openMenu;$('xbS').onclick=openShop;
 if(touch){const tb=EL('div');tb.id='xtb';hudEl.appendChild(tb);
  const add=(t,dn,up)=>{const b=EL('button','',t);b.addEventListener('touchstart',e=>{idle=0;dn();e.preventDefault();e.stopPropagation()},{passive:false});if(up)b.addEventListener('touchend',e=>{up();e.preventDefault()});tb.appendChild(b)};
- add('NITRO',()=>keys.shift=1,()=>keys.shift=0);add('DRIFT',()=>keys.space=1,()=>keys.space=0);add('SLOW',toggleBT);add('SALTO',dive);add('ARMA',()=>{weapon=(weapon+1)%3});add('HABLAR',openTalk);add('MODOS',openMenu);tb.style.display='block';
+ add('NITRO',()=>keys.shift=1,()=>keys.shift=0);add('DRIFT',()=>keys.space=1,()=>keys.space=0);add('SLOW',toggleBT);add('SALTO',dive);add('ARMA',()=>{do weapon=(weapon+1)%3;while(!ownW(weapon))});add('HABLAR',openTalk);add('MODOS',openMenu);tb.style.display='block';
  const fb=$('bF');if(fb){const nb=fb.cloneNode(true);fb.replaceWith(nb);nb.addEventListener('touchstart',e=>{idle=0;shootPlayer();e.preventDefault();e.stopPropagation()},{passive:false})}
  const sb=$('bS');if(sb){const nb=sb.cloneNode(true);sb.replaceWith(nb);nb.addEventListener('touchstart',e=>{idle=0;spawnAtAim();e.preventDefault();e.stopPropagation()},{passive:false})}
  const vb=$('bV');if(vb){const nb=vb.cloneNode(true);nb.textContent='CÁM';vb.replaceWith(nb);nb.addEventListener('touchstart',e=>{idle=0;viewMode=(viewMode+1)%5;mode=viewMode===1?1:0;e.preventDefault();e.stopPropagation()},{passive:false})}}
 /* ---------- arranque ---------- */
 applyTheme(SAVE.theme in THEMES?SAVE.theme:'leonida');viewMode=SAVE.view||0;mode=viewMode===1?1:0;
 setTimeout(()=>{setMode('libre');say('M = modos · B = tienda',2.5)},1500);
-window.__x={THEMES,applyTheme,setMode,startRace,openMenu,ask,get gmode(){return gmode},STORY,get sto(){return sto},get ev(){return ev},EVS,stoStart,resetToStreet,radio,get race(){return race},get mis(){return mis},get bt(){return bt},aiText,startMission,TY,SAVE,get viewMode(){return viewMode},set viewMode(v){viewMode=v;mode=v===1?1:0},dive,toggleBT,nextWave,get wave(){return wave}};
+/* ===== v11: atracos a tienda y banco, minería y crafteo, armería, hablar por voz y texto, mascota, día/noche, modo fácil, lore ===== */
+if(SAVE.easy===undefined)SAVE.easy=1;if(SAVE.cyc===undefined)SAVE.cyc=1;if(SAVE.voz===undefined)SAVE.voz=1;
+SAVE.wp=SAVE.wp||{};const INV=SAVE.inv||(SAVE.inv={madera:0,piedra:0,hierro:0,oro:0});
+const ownW=i=>i!==2||!!SAVE.wp.subfusil;
+const RES={madera:'🪵',piedra:'🪨',hierro:'⛓',oro:'🥇'};
+/* voz: el navegador habla (gratis, sin claves) */
+function speakTxt(t,who){if(!SAVE.voz||!window.speechSynthesis||!t)return;try{const u=new SpeechSynthesisUtterance(String(t).replace(/^[^:]{1,20}:\s*/,'').slice(0,220));const v=speechSynthesis.getVoices().find(x=>/^es/i.test(x.lang));if(v)u.voice=v;u.lang='es-ES';u.rate=1.05;u.pitch=.75+(String(who||'x').length%6)*.12;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function freeTalk(txt){const p=talkNpcP;if(!p||p.dead)return;const r=$('xrep');if(r)r.innerHTML='💭 ...';
+ aiText(npcPrompt(p,txt)).then(t=>{const tag=t?'<span class="tg"> 🤖 IA</span>':'';if(!t)t=localReply(p,'saludo');if(!talkOpen||talkNpcP!==p)return;const rr=$('xrep');if(rr)rr.innerHTML='«'+t.replace(/</g,'&lt;')+'»'+tag;npcSay(p,t,5);speakTxt(t,p.name)})}
+/* atracos a tienda y banco */
+let rob=null,robWait=20;
+function startRob(t,b){const bank=t==='bank';rob={t,x:b?b.x:hero.x,z:b?b.z:hero.z,hold:0,need:bank?10:6,pay:bank?20000:1500,left:0};heat=Math.max(heat,bank?30:20);
+ say(bank?'🏦 ATRACO AL BANCO · aguanta 10 s':'🔫 ATRACO A LA TIENDA · aguanta 6 s',3);radio(bank?'Mika: Banco abierto. Aguanta diez segundos y corre.':'Mika: La tienda 24 horas. Seis segundos, rápido.',4)}
+function updRob(dt){if(isAuto())return;
+ if(!rob){robWait-=dt;if(robWait<=0&&(gmode==='libre'||gmode==='caos')&&!mis&&!race&&!trip){robWait=25;const n=beacons.filter(b=>b.t==='store'||b.t==='bank').length;if(n<2){const bank=!beacons.some(b=>b.t==='bank');const s=beaconSpot();if(s){const g=mkBeam(bank?BCOL.heist:BCOL.race);g.position.set(s[0],0,s[1]);beacons.push({t:bank?'bank':'store',x:s[0],z:s[1],g})}}}return}
+ const d=Math.hypot(rob.x-hero.x,rob.z-hero.z);if(d>14){rob.left+=dt;if(rob.left>3){say('✘ Huiste sin el botín',2.5);rob=null;robWait=15;return}}else rob.left=0;
+ rob.hold+=dt;heat=Math.max(heat,rob.t==='bank'?30:20)+dt*2;
+ if(rob.hold>=rob.need){const pay=rob.pay;score+=pay;heat+=35;say('💰 BOTÍN +$'+pay.toLocaleString()+' · ¡HUYE!',3.5);radio('Mika: ¡Lo tenemos! Ahora pierde a la policía.',4);rob=null;robWait=10}}
+/* minería y crafteo */
+function mine(){const r=blockRay();if(!r||r.h<=0){say('Apunta a un bloque para minar',.9);return}const k=r.h>=5?(hsx(r.i,r.j)<.3?'oro':'hierro'):r.h>=3?'piedra':'madera';breakBlock();INV[k]=(INV[k]||0)+1;say('+1 '+RES[k]+' '+k,.9);saveNow()}
+const RECIPES=[
+ {n:'Subfusil',c:{madera:2,hierro:4},ok:()=>SAVE.wp.subfusil,f:()=>{SAVE.wp.subfusil=1}},
+ {n:'Mejora de cohetes',c:{oro:2,hierro:2},f:()=>{SAVE.rock++}},
+ {n:'Mascota: perro 🐶',c:{madera:4},ok:()=>SAVE.pet,f:()=>{SAVE.pet=1}}];
+const craftEl=EL('div');craftEl.id='xcraft';craftEl.style.cssText='position:fixed;inset:0;z-index:150;background:rgba(10,4,30,.93);display:none;overflow:auto;color:#fff;font:14px Arial';document.body.appendChild(craftEl);
+let craftOpen=false;
+function drawCraft(){craftEl.innerHTML=`<div class="xbox"><h1>🔨 CRAFTEO</h1><div>${Object.entries(INV).map(([k,v])=>RES[k]+' '+k+': '+v).join(' · ')}</div><div class="xgrid" style="margin-top:12px">`+RECIPES.map((r,i)=>{const can=Object.entries(r.c).every(([k,v])=>INV[k]>=v),done=!!(r.ok&&r.ok());return `<div class="xb ${done?'on':''}" data-r="${i}"><b>${r.n}</b>${Object.entries(r.c).map(([k,v])=>v+' '+k).join(', ')}<br>${done?'✔ Hecho':can?'Crear':'Te faltan recursos'}</div>`}).join('')+`</div><p style="font-size:12px;opacity:.8">Mina con U (apunta a un bloque). C cierra.</p><button class="xplay" id="xcc">VOLVER</button></div>`}
+craftEl.onclick=e=>{const b=e.target.closest('.xb');if(b){const r=RECIPES[+b.dataset.r];const done=!!(r.ok&&r.ok());if(!done&&Object.entries(r.c).every(([k,v])=>INV[k]>=v)){Object.entries(r.c).forEach(([k,v])=>INV[k]-=v);r.f();saveNow();say('Creado: '+r.n,1.5);drawCraft()}}if(e.target.id==='xcc')toggleCraft(false)};
+function toggleCraft(v){craftOpen=v;if(v){drawCraft();craftEl.style.display='block';document.exitPointerLock&&document.exitPointerLock()}else craftEl.style.display='none'}
+/* armería en la tienda */
+SHOP.push(['Subfusil (armería)',()=>'Arma automática. También se fabrica con C.',12000,()=>SAVE.wp.subfusil,()=>{SAVE.wp.subfusil=1}]);
+/* mascota: perro que te sigue */
+let pet=null;
+function mkDog(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xb07840}),d=new THREE.MeshStandardMaterial({color:0x4a2e18});
+ const add=(w,h,l,x,y,z,mt)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),mt||m);q.position.set(x,y,z);g.add(q)};
+ add(.5,.45,.9,0,.55,0);add(.4,.4,.4,0,.85,.55);add(.14,.14,.14,0,.95,.8,d);for(const[x,z]of[[-.15,.3],[.15,.3],[-.15,-.3],[.15,-.3]])add(.14,.4,.14,x,.2,z,d);add(.12,.3,.12,0,.9,-.5);
+ g.scale.setScalar(1.1);scene.add(g);return g}
+function updPet(dt){if(!SAVE.pet){if(pet){scene.remove(pet.g);pet=null}return}
+ if(!pet)pet={g:mkDog(),x:hero.x-3,z:hero.z,ph:0};
+ const dx=hero.x-pet.x,dz=hero.z-pet.z,d=Math.hypot(dx,dz);if(d>5){const s=Math.min(1,dt*3)*(d-4)/d;pet.x+=dx*s;pet.z+=dz*s}
+ pet.ph+=dt*(d>1?10:0);pet.g.visible=!veh;pet.g.position.set(pet.x,topAt(pet.x,pet.z)+.1+Math.abs(Math.sin(pet.ph))*.15,pet.z);pet.g.rotation.y=Math.atan2(dx,dz)}
+function bark(){acInit();if(AC){try{if(AC.state==='suspended')AC.resume();tn(AC.currentTime,620,.14,'square',.3,320);tn(AC.currentTime+.16,540,.12,'square',.25,300)}catch(e){}}say('🐶 ¡GUAU!',1)}
+/* lore */
+const LORE='<b>LEONIDA, 2026.</b> Una ciudad de bloques frente a un mar que nunca se calma. Mika, mecánica sin suerte, y Dani, piloto de carreras, te arrastran a un mundo de deudas, pandillas y bancos con secretos.<br><br>Debajo de todo está <b>El Velo</b>: un portal violeta que muestra lo que hay detrás de los bloques. Quien lo cruza vuelve distinto, y las entidades ya no hablan en voz baja.<br><br><i>Tu historia la eliges tú: roba, trabaja, mina, o simplemente mira el mar.</i>';
+function showLore(){talkEl.innerHTML=`<b>📜 LORE DE LEONIDA</b><div class="rep" style="max-height:300px;overflow:auto">${LORE}</div><button data-i="x">Cerrar</button>`;talkEl.style.display='block';talkEl.onclick=e=>{if(e.target.dataset&&e.target.dataset.i==='x'){talkEl.style.display='none';talkEl.onclick=null}}}
+/* teclas nuevas */
+window.addEventListener('keydown',e=>{if(craftOpen){if(e.key.toLowerCase()==='c'||e.key==='Escape')toggleCraft(false);e.stopImmediatePropagation();e.preventDefault()}},true);
+window.addEventListener('keydown',e=>{if(menuOpen||shopOpen||talkOpen||craftOpen||(e.target&&(e.target.id==='cheat'||e.target.id==='xin')))return;const k=e.key.toLowerCase();
+ if(k==='c')toggleCraft(true);else if(k==='u')mine();else if(k==='p'){if(!SAVE.pet){SAVE.pet=1;say('🐶 Te ganaste un perro · P ladra',2)}else bark()}
+ else if(k==='j'){SAVE.easy=1-SAVE.easy;say(SAVE.easy?'MODO FÁCIL: sin policía en masa':'MODO DIFÍCIL',2)}
+ else if(k==='o'){SAVE.voz=1-SAVE.voz;say(SAVE.voz?'VOZ ACTIVADA':'VOZ DESACTIVADA',1.5);if(!SAVE.voz&&window.speechSynthesis)speechSynthesis.cancel()}});
+window.__x={mine,startRob,toggleCraft,freeTalk,showLore,INV,get rob(){return rob},get pet(){return pet},speakTxt,THEMES,applyTheme,setMode,startRace,openMenu,ask,get gmode(){return gmode},STORY,get sto(){return sto},get ev(){return ev},EVS,stoStart,resetToStreet,radio,get race(){return race},get mis(){return mis},get bt(){return bt},aiText,startMission,TY,SAVE,get viewMode(){return viewMode},set viewMode(v){viewMode=v;mode=v===1?1:0},dive,toggleBT,nextWave,get wave(){return wave}};
 })();
