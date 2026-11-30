@@ -428,7 +428,7 @@ update=function(dt,raw){
  if(wasAuto&&!au){resetToStreet();if(!menuOpen)say('¡Tú controlas!',1.5)}wasAuto=au;
  if(SAVE.cyc&&gmode!=='caos'){const ph=(time%480)/480;nightT=(ph>.62&&ph<.92)?1:0}
  if(SAVE.easy&&!rob&&heat>18)heat=18;
- updRob(raw);updPet(raw);
+ updRob(raw);updPet(raw);updGlitch(raw);
  const tgt=bt.on&&!cut?.25:1;btK+=(tgt-btK)*Math.min(1,raw*8);
  if(bt.on){bt.en-=14*raw;if(bt.en<=0){bt.en=0;bt.on=false;bt.auto=false}}else bt.en=Math.min(btCap(),bt.en+3*raw);
  bt.v+=((bt.on?1:0)-bt.v)*Math.min(1,raw*6);
@@ -456,7 +456,7 @@ hud=function(dt){_hud(dt);
  $('xmis').textContent=[stoText(),ev?`${ev.txt} · ${Math.max(0,Math.ceil(ev.tl))} s`:'',t].filter(Boolean).join('\n');
  const cd=$('speed');if(veh)cd.textContent=Math.round(Math.hypot(veh.vx||0,veh.vz||0)*3.6)+' km/h'+(veh.nitOn?' ⚡':'');
  if(Math.floor(time*4)!==Math.floor((time-dt)*4)){const m=$('mini').getContext('2d'),s2=150/41;const mk2=(x,z,c)=>{const px=(x-hero.x)/C*s2+75,py=(z-hero.z)/C*s2+75;m.fillStyle=c;m.fillRect(Math.max(2,Math.min(147,px))-3,Math.max(2,Math.min(147,py))-3,6,6)};
-  for(const b of beacons)mk2(b.x,b.z,'#'+BCOL[b.t].toString(16).padStart(6,'0'));if(mis&&mis.t==='delivery')mk2(mis.x,mis.z,'#40a0ff');if(sto&&sto.x!==undefined)mk2(sto.x,sto.z,'#ffe040');if(race&&race.pts[race.idx])mk2(race.pts[race.idx].x,race.pts[race.idx].z,'#ffa020');if(veh)mk2(veh.x,veh.z,'#fff')}};
+  for(const b of beacons)mk2(b.x,b.z,'#'+((BCOL[b.t]||0xffffff)).toString(16).padStart(6,'0'));if(mis&&mis.t==='delivery')mk2(mis.x,mis.z,'#40a0ff');if(sto&&sto.x!==undefined)mk2(sto.x,sto.z,'#ffe040');if(race&&race.pts[race.idx])mk2(race.pts[race.idx].x,race.pts[race.idx].z,'#ffa020');if(veh)mk2(veh.x,veh.z,'#fff')}};
 /* ---------- entrada ---------- */
 window.addEventListener('keydown',e=>{
  if(e.target&&e.target.id==='xin'&&e.key!=='Escape')return;
@@ -529,11 +529,23 @@ function bark(){acInit();if(AC){try{if(AC.state==='suspended')AC.resume();tn(AC.
 /* lore */
 const LORE='<b>LEONIDA, 2026.</b> Una ciudad de bloques frente a un mar que nunca se calma. Mika, mecánica sin suerte, y Dani, piloto de carreras, te arrastran a un mundo de deudas, pandillas y bancos con secretos.<br><br>Debajo de todo está <b>El Velo</b>: un portal violeta que muestra lo que hay detrás de los bloques. Quien lo cruza vuelve distinto, y las entidades ya no hablan en voz baja.<br><br><i>Tu historia la eliges tú: roba, trabaja, mina, o simplemente mira el mar.</i>';
 function showLore(){talkEl.innerHTML=`<b>📜 LORE DE LEONIDA</b><div class="rep" style="max-height:300px;overflow:auto">${LORE}</div><button data-i="x">Cerrar</button>`;talkEl.style.display='block';talkEl.onclick=e=>{if(e.target.dataset&&e.target.dataset.i==='x'){talkEl.style.display='none';talkEl.onclick=null}}}
+/* bugs controlados: fallos graciosos que aparecen de vez en cuando (K los activa/desactiva) */
+if(SAVE.bugs===undefined)SAVE.bugs=0;
+let glT=40,glKind=-1,glLeft=0;
+const GLITCHES=[
+ {n:'Cámara estirada',on:()=>{cam.fov+=20;cam.updateProjectionMatrix()},off:()=>{cam.fov-=20;cam.updateProjectionMatrix()}},
+ {n:'Tiempo a cámara lenta',on:()=>{tscale=.4},off:()=>{tscale=1}},
+ {n:'Gravedad de goma',on:()=>{hero.vy=(hero.vy||0)+9},off:()=>{}},
+ {n:'Mundo invertido de colores',on:()=>{xp.uniforms.psy.value=1},off:()=>{xp.uniforms.psy.value=0}}];
+function updGlitch(dt){if(!SAVE.bugs||isAuto())return;
+ if(glKind>=0){glLeft-=dt;if(glLeft<=0){GLITCHES[glKind].off();glKind=-1;glT=rn(35,70)}return}
+ glT-=dt;if(glT>0)return;glKind=ri2(0,GLITCHES.length-1);glLeft=rn(4,7);GLITCHES[glKind].on();say('🐞 BUG CONTROLADO: '+GLITCHES[glKind].n,2.5)}
 /* teclas nuevas */
 window.addEventListener('keydown',e=>{if(craftOpen){if(e.key.toLowerCase()==='c'||e.key==='Escape')toggleCraft(false);e.stopImmediatePropagation();e.preventDefault()}},true);
 window.addEventListener('keydown',e=>{if(menuOpen||shopOpen||talkOpen||craftOpen||(e.target&&(e.target.id==='cheat'||e.target.id==='xin')))return;const k=e.key.toLowerCase();
  if(k==='c')toggleCraft(true);else if(k==='u')mine();else if(k==='p'){if(!SAVE.pet){SAVE.pet=1;say('🐶 Te ganaste un perro · P ladra',2)}else bark()}
  else if(k==='j'){SAVE.easy=1-SAVE.easy;say(SAVE.easy?'MODO FÁCIL: sin policía en masa':'MODO DIFÍCIL',2)}
+ else if(k==='k'){SAVE.bugs=1-SAVE.bugs;if(!SAVE.bugs&&glKind>=0){GLITCHES[glKind].off();glKind=-1}say(SAVE.bugs?'BUGS CONTROLADOS: ACTIVADOS':'BUGS: desactivados',2)}
  else if(k==='o'){SAVE.voz=1-SAVE.voz;say(SAVE.voz?'VOZ ACTIVADA':'VOZ DESACTIVADA',1.5);if(!SAVE.voz&&window.speechSynthesis)speechSynthesis.cancel()}});
 window.__x={mine,startRob,toggleCraft,freeTalk,showLore,INV,get rob(){return rob},get pet(){return pet},speakTxt,THEMES,applyTheme,setMode,startRace,openMenu,ask,get gmode(){return gmode},STORY,get sto(){return sto},get ev(){return ev},EVS,stoStart,resetToStreet,radio,get race(){return race},get mis(){return mis},get bt(){return bt},aiText,startMission,TY,SAVE,get viewMode(){return viewMode},set viewMode(v){viewMode=v;mode=v===1?1:0},dive,toggleBT,nextWave,get wave(){return wave}};
 })();
