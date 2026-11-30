@@ -132,5 +132,20 @@ const _u=update;let c2err=0;
 update=function(dt,raw){_u(dt,raw);if(arcOpen)return;try{powerTick(dt,raw);glitchTick(raw);rescue();unstuck(dt)}catch(e){if(!c2err++){console.error('caos2',e)}}};
 pwUpd();
 window.__caos2={glitch,stopAll,GL,usePower,nextPower,placeBlock,openArc,closeArc,POWERS,startG};
+
+/* ---------- HUEVO DE PASCUA: escribe O-S-O (tecla O, S, O) en orden rápido ---------- */
+(function(){
+ let seq='',t=0;
+ addEventListener('keydown',e=>{if(typeof typing==='function'&&typing(e))return;const k=e.key.toLowerCase();if(!'os'.includes(k)&&k!=='o')return;
+  const now=performance.now();if(now-t>1200)seq='';t=now;seq=(seq+k).slice(-3);
+  if(seq==='oso'){seq='';easter()}},false);
+ function easter(){
+  try{if(window.__cine&&window.__cine.stop)window.__cine.stop()}catch(e){}
+  flash('🟡 HUEVO SOSAYON · +$1.000.000',3500);
+  try{if(window.__x&&window.__x.SAVE)window.__x.SAVE.money=(window.__x.SAVE.money||0)+1000000}catch(e){}
+  try{score+=1000000}catch(e){}
+  for(let i=0;i<8;i++)setTimeout(()=>{try{boom(hero.x+rn(-12,12),0.5,hero.z+rn(-12,12),5,'p')}catch(e){}},i*180);
+ }
+})();
 console.log('caos2 listo');
 })();
