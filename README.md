@@ -15,3 +15,8 @@ Descarga el APK directo desde el repo: [apk/caos.apk](apk/caos.apk) (botón *Dow
 
 ## Jugar en PC
 Doble clic en `jugar.bat`.
+
+
+## Distrito 98
+
+Pulsa 98.3 FM en el juego 3D para entrar al mundo clásico infinito. En Turno de radio puedes llevar la señal de antena en antena.

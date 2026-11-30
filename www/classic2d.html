@@ -2,6 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>CAOS VOXEL — CAOS</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh;cursor:crosshair}</style></head>
 <body><a href="index.html" style="position:fixed;left:8px;top:8px;z-index:99;background:#000b;color:#fff;padding:6px 10px;border-radius:8px;font:bold 12px Arial;text-decoration:none">← MENÚ 3D</a><canvas id="c"></canvas>
+<script src="radio98/atlas.js"></script>
 <script>
 const HERO_NAME='EL JEFE';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -14,11 +15,50 @@ function sh(hex,f){const k=hex+f;if(hexc[k])return hexc[k];const n=parseInt(hex.
 const pal=['#8b7d6b','#a0a0a8','#c97b5a','#6d8fb0','#b59bd0','#d4c07a','#7a9e7a','#e08aa8'];
 const ROAD='#3a3a44',RUB='#2b2420';
 const hgt=[],col=[],oh=[],oc=[];
-for(let x=0;x<N;x++){hgt[x]=[];col[x]=[];for(let y=0;y<N;y++){
- if(x%8==3||y%8==3){hgt[x][y]=0;col[x][y]=ROAD}
- else if((x%8==2||x%8==4||y%8==2||y%8==4)&&Math.random()<.5){hgt[x][y]=0;col[x][y]='#6b8f4a'}
- else{hgt[x][y]=ri(1,7);col[x][y]=pal[ri(0,7)]}}}
-for(let x=0;x<N;x++){oh[x]=hgt[x].slice();oc[x]=col[x].slice()}
+let originX=0, originY=0;
+const edits=new Map();
+const samples=Object.values(ATLAS);
+function district(x,y){
+  const i=Math.floor(x/8), j=Math.floor(y/8);
+  const hash=(Math.imul(i,73856093)^Math.imul(j,19349663))>>>0;
+  return ATLAS[[i,j]] || samples[hash%samples.length];
+}
+function loadGrid(){
+  for(let i=0;i<N;i++){
+    hgt[i]=[];col[i]=[];oh[i]=[];oc[i]=[];
+    for(let j=0;j<N;j++){
+      const x=originX+i,y=originY+j, tile=district(x,y);
+      const dx=((x%8)+8)%8,dy=((y%8)+8)%8;
+      const lot=tile.lots[0], road=dx===3 || dy===3;
+      const court=(dx+dy+Math.abs(lot[0]))%5===0;
+      const h=road||court?0:1+(lot[2]+dx+dy)%7;
+      const c=road?ROAD:court?'#6b8f4a':({SF:'#749fb0',LA:'#c18870',vegas:'#af81b1',country:'#8ba178'})[tile.area];
+      const saved=edits.get(x+','+y);
+      oh[i][j]=h;oc[i][j]=c;
+      hgt[i][j]=saved?saved[0]:h;col[i][j]=saved?saved[1]:c;
+    }
+  }
+}
+function moveGrid(){
+  const dx=hero.x<9?-8:hero.x>N-9?8:0,dy=hero.y<9?-8:hero.y>N-9?8:0;
+  if(!dx&&!dy)return;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const key=[originX+i,originY+j].join(',');
+    if(hgt[i][j]!==oh[i][j]||col[i][j]!==oc[i][j])edits.set(key,[hgt[i][j],col[i][j]]);
+    else edits.delete(key);
+  }
+  originX+=dx;originY+=dy;hero.x-=dx;hero.y-=dy;camX-=dx;camY-=dy;
+  if(hero.tg){hero.tg[0]-=dx;hero.tg[1]-=dy;}
+  for(const group of [ents,parts,deb])for(let n=group.length-1;n>=0;n--){
+    const e=group[n];e.x-=dx;e.y-=dy;
+    if(Number.isFinite(e.cx))e.cx-=dx;
+    if(Number.isFinite(e.cy))e.cy-=dy;
+    if(e.x<0||e.y<0||e.x>=N||e.y>=N)group.splice(n,1);
+  }
+  loadGrid();
+}
+loadGrid();
+
 let camX=19.5,camY=19.5,shake=0,flash=0,time=0,score=0,heat=0,idle=99,sel=1;
 const P=(x,y,z)=>[(x-y)*TW/2+W/2-(camX-camY)*TW/2,(x+y)*TH/2-z*BH+H*.55-(camX+camY)*TH/2];
 function poly(...p){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath();ctx.fill()}
@@ -135,6 +175,7 @@ function updEnt(e,dt){
   fx(e.x,e.y,e.z,1,e.k==='dfire'?'purple':e.k==='skull'?'smoke':'spark',.6);
   if(e.life<=0||e.z<=gh(e.x,e.y)+.1||e.x<0||e.y<0||e.x>N||e.y>N){e.dead=true;boom(cl(e.x,0,N),cl(e.y,0,N),e.r,e.team,Math.max(.3,e.z))}break}}}
 function update(dt){
+ moveGrid();
  time+=dt;idle+=dt;shake*=.9;flash*=.9;if(msg){msg.age+=dt;if(msg.age>msg.dur)msg=null}
  for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].f;timers.splice(i,1);f()}}
  // héroe
@@ -287,4 +328,4 @@ later(27,()=>{say('¡LLUVIA DE METEORITOS!');for(let i=0;i<9;i++)later(i*.45,()=
 later(34,()=>spawnKind('dragon',hero.x,hero.y));
 later(44,()=>{spawnKind('heli',hero.x,hero.y);spawnKind('heli',hero.x,hero.y);spawnKind('zombie',hero.x+6,hero.y+2)});
 requestAnimationFrame(loop);
-</script></body></html>
+</script><a href="index.html" title="Sintonizar Radio 98" style="position:fixed;right:10px;top:48%;z-index:190;color:#91ffe0;background:#10232de8;padding:6px 10px;border-radius:4px;font:13px system-ui;text-decoration:none">Volver al 3D</a><a href="radio98/Radio98.html" aria-label="Turno de radio" title="Sintonizar Radio 98" style="position:fixed;right:10px;top:56%;z-index:190;color:#91ffe0;background:#10232de8;padding:6px 10px;border-radius:4px;font:13px system-ui;text-decoration:none">Turno de radio</a></body></html>

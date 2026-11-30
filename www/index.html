@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Impac
 .bub{position:fixed;transform:translate(-50%,-100%);font:bold 12px Arial,sans-serif;color:#fff;background:rgba(0,0,0,.62);padding:3px 8px;border-radius:9px;pointer-events:none;white-space:nowrap;display:none;z-index:5}
 .bub b{color:#ffd23f}
 #cheat{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);display:none;width:260px;padding:8px;font:bold 18px monospace;background:#000;color:#7dff7d;border:2px solid #7dff7d;z-index:8}
-</style></head>
+</style><script src="radio98/atlas.js"></script></head>
 <body>
 <canvas id="gl"></canvas>
 <div id="load" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#14062e;color:#ff4fa3;font:italic 900 34px Impact,Arial Black;z-index:9">CARGANDO CIUDAD INFINITA...</div>
@@ -112,6 +112,8 @@ const isRoad=(i,j)=>m6(i)===0||m6(j)===0;
 const isPark=(i,j)=>!isRoad(i,j)&&hs(i>>1,(j>>1)+9)<.09;
 const isGold=(i,j)=>!isRoad(i,j)&&hs(i>>1,(j>>1)+77)>.993;
 function baseH(i,j){if(isRoad(i,j)||isPark(i,j))return 0;const li=i>>1,lj=j>>1;if(isGold(i,j))return MAXH;
+ const parcel=ATLAS[[li,lj]];
+ if(parcel)return Math.min(MAXH-1,Math.max(2,Math.round(parcel.lots[0][2]/2)));
  const dist=hs(Math.floor(i/18),Math.floor(j/18)+5);return Math.min(MAXH-1,2+Math.floor(Math.pow(hs(li,lj),1.5)*8+dist*6))}
 const modH=new Map(),nk=(i,j)=>(i+40000)*100000+(j+40000);
 const HH=(i,j)=>{const m=modH.get(nk(i,j));return m!==undefined?m:baseH(i,j)};
@@ -615,4 +617,4 @@ requestAnimationFrame(frame);
 <a href="https://www.youtube.com/@32sosayon" target="_blank" rel="noopener" style="color:#ff4d4d;text-decoration:none">▶ YouTube @32sosayon</a>
 <span style="color:#888"> · </span>
 <a href="https://www.tiktok.com/@32sosayon" target="_blank" rel="noopener" style="color:#7ff0ff;text-decoration:none">♪ TikTok @32sosayon</a></div>
-</body></html>
+<a href="classic2d.html" title="Sintonizar Radio 98" style="position:fixed;right:10px;top:48%;z-index:190;color:#91ffe0;background:#10232de8;padding:6px 10px;border-radius:4px;font:13px system-ui;text-decoration:none">98.3 FM</a></body></html>
