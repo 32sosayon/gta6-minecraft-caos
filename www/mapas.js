@@ -66,6 +66,18 @@ Object.assign(X.THEMES,{
    const dc=Math.hypot(i-6,j-6);if(dc<13)return 5+Math.floor(h2(i>>1,j>>1)*8);return h2(i>>1,j>>1)<.55?1+Math.floor(h2(i,j+5)*2):0},
   col:(i,j)=>j<-28?'#b08a68':null,vari:(i,j,k,h)=>j<-28?2:null,
   tree:(i,j,h)=>h===0&&j>=-28&&h2(i*2,j)<(i>50?.02:.1)}});
+/* ---------- MAPA COMPARTIDO (mismo mapa que leonida-city, bahia-omega, caos-2d-v2, neon-coast) ---------- */
+const SH={data:null,cells:new Map(),err:null};
+function shIndex(){const c=SH.data.distritos.costa_violeta;for(const e of c.edificios){const i0=Math.floor((e.x-e.w/2)/6),i1=Math.floor((e.x+e.w/2)/6),j0=Math.floor((e.z-e.d/2)/6),j1=Math.floor((e.z+e.d/2)/6),hh=Math.max(2,Math.round(e.alto/3));
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)SH.cells.set(i+','+j,{h:hh,col:e.tono,tipo:e.tipo})}}
+X.THEMES.costa={n:'Costa Violeta (mapa compartido)',d:'El mismo distrito que en Leonida City: hoteles, tiendas, banco y palmeras en la playa. Datos de mapa_compartido.json.',palm:1,
+  hor:[1,.6,.7],mid:[.5,.4,.8],top:[.12,.15,.5],fog:0xe7aab6,fd:.008,sun:0xffd0b0,sunI:2.5,hem:0xffc0e0,hemI:.6,
+  pal:['#e7aab6','#84c3b9','#ece0bf','#a2b5dc','#ffffff','#f0d8e0','#c8f0e8','#fff0c0','#d8d8f0'],gr:[1,1,1],leaf:0x3b7864,w0:'#ff58b6',w1:'#47e7ed',night:0,
+  g:{lot:[.72,.68,.6],park:[.3,.62,.28],road:[.16,.17,.23],side:[.74,.66,.68],la:1,pix:7,sea:31},
+  h:(i,j)=>{const c=SH.cells.get(i+','+j);return c?c.h:0},col:(i,j)=>{const c=SH.cells.get(i+','+j);return c?c.col:null},
+  tree:(i,j,h)=>h===0&&SH.data&&i>=1&&i<=2&&((j%4)+4)%4===1};
+X.mapaCompartido=SH;
+fetch('mapa_compartido.json').then(r=>r.json()).then(d=>{SH.data=d;shIndex();console.log('[mapa_compartido][gta6] '+JSON.stringify(window.MapaCompartido?MapaCompartido.resumen(d):{}));if(X.SAVE.theme==='costa')onTheme()}).catch(e=>{SH.err=String(e);console.warn('[mapa_compartido] no se pudo cargar',e)});
 for(const k in X.THEMES){const t=X.THEMES[k];if(t.fogD===undefined)t.fogD=t.fd}
 /* ---------- reconstrucción con reglas por mapa ---------- */
 const cur=()=>X.THEMES[X.SAVE.theme]||{};const _cc=new THREE.Color();

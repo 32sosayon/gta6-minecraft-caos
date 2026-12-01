@@ -115,6 +115,11 @@ function selftest(){const R_=[];const ok=(n,c,d)=>R_.push({n,ok:!!c,d});
    if(veh){dist=Math.hypot(veh.x-x0,veh.z-z0);ok('coche: frena de 30 m/s con freno de mano en 20-45 m',dist>=8&&dist<=45,'dist='+dist.toFixed(1)+' m, t='+t.toFixed(2)+' s')}
    keys.space=0;if(veh){veh.sp=25;veh.rot=0;const hp0=veh.hp;for(let i=0;i<400&&veh;i++)_update(H,H);if(veh)ok('coche: choque contra edificio resta vida o frena',veh.hp<hp0||Math.abs(veh.sp)<25,'hp '+hp0+'->'+veh.hp+' sp='+veh.sp.toFixed(1))}
    if(veh)exitCar()}}catch(e){ok('coche',false,String(e))}
+ /* 7 mapa compartido: los temas en vivo coinciden celda a celda con mapa_compartido.json */
+ try{const SHD=window.__x&&window.__x.mapaCompartido&&window.__x.mapaCompartido.data;if(!SHD)ok('mapa compartido: json cargado',false,'sin datos (fetch)');else{const sm=MapaCompartido.resumen(SHD);let bad=0,n=0;const TH=window.__x.THEMES;
+  for(const k of Object.keys(SHD.temas_cuadricula)){const t=SHD.temas_cuadricula[k];for(let j=0;j<t.alto;j++)for(let i=0;i<t.ancho;i++){n++;if(TH[k].h(i+t.origen_celda[0],j+t.origen_celda[1])!==t.alturas[j][i])bad++}}
+  ok('mapa compartido: '+sm.edificios+' edificios, '+sm.tiendas+' tiendas, banco '+sm.banco+', temas leidos del json',sm.edificios===24&&sm.banco===1,JSON.stringify(sm));
+  ok('mapa compartido: '+n+' celdas de bahia/cubos/sombra iguales al json',bad===0,'distintas='+bad)}}catch(e){ok('mapa compartido',false,String(e))}
  Object.assign(hero,save);keys.w=keys.s=keys.a=keys.d=keys.space=keys.shift=0;
  const pass=R_.filter(r=>r.ok).length;window.__selftest={pass,total:R_.length,res:R_};
  console.log('[AUTOPRUEBA] '+pass+'/'+R_.length+'\n'+R_.map(r=>(r.ok?'OK   ':'FALLA ')+r.n+' · '+r.d).join('\n'));return window.__selftest}

@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Impac
  <div id="tb"><button id="bF">FUEGO</button><button id="bJ">SALTO</button><button id="bT">TNT</button><button id="bE">COCHE</button><button id="bS">MOD</button><button id="bV">CÁM</button></div>
 </div>
 <input id="cheat" placeholder="truco + ENTER" autocomplete="off">
-<script src="lib/three.min.js"></script>
+<script src="lib/three.min.js"></script><script src="people.js"></script><script src="mapa_compartido.js"></script><script>People.density=.5</script>
 <script src="lib/CopyShader.js"></script><script src="lib/LuminosityHighPassShader.js"></script>
 <script src="lib/EffectComposer.js"></script><script src="lib/RenderPass.js"></script><script src="lib/ShaderPass.js"></script><script src="lib/MaskPass.js"></script><script src="lib/UnrealBloomPass.js"></script>
 <script>
@@ -189,7 +189,7 @@ const faceC=(tat,white)=>mk(64,64,(x)=>{x.fillStyle='#e6b08e';x.fillRect(0,0,64,
 const faceTex=T(faceC(false)),heroFace=T(faceC(true)),broFace=T(faceC(false,true));faceTex.magFilter=heroFace.magFilter=broFace.magFilter=THREE.NearestFilter;
 const goldM=new THREE.MeshStandardMaterial({color:0xffc83a,metalness:1,roughness:.16,emissive:0x2a1400,envMapIntensity:2});
 const _cm={},cM=(c,r=.8)=>_cm[c+','+r]||(_cm[c+','+r]=stdM(c,r));let _fm=null;
-function human(o){const sM=o.npc?cM:stdM,g=new THREE.Group(),skin=sM(o.skin||0xe6b08e,.7);
+function human(o){const sM=o.npc?cM:stdM,g=new THREE.Group(),skin=(window.People?People.skinMaterial('#'+new THREE.Color(o.skin||0xe6b08e).getHexString()):sM(o.skin||0xe6b08e,.7));
  const fM=o.npc?(_fm||(_fm=new THREE.MeshStandardMaterial({map:faceTex,roughness:.7}))):new THREE.MeshStandardMaterial({map:o.bro?broFace:o.hero?heroFace:faceTex,roughness:.7,emissive:o.bro?0x888888:0,emissiveMap:o.bro?broFace:null});
  const hm=[skin,skin,skin,skin,fM,skin];
  const body=new THREE.Mesh(geo(.5,.75,.28),sM(o.shirt,.7));body.position.y=1.125;
@@ -200,7 +200,7 @@ function human(o){const sM=o.npc?cM:stdM,g=new THREE.Group(),skin=sM(o.skin||0xe
  for(const a of[aL,aR]){const h=new THREE.Mesh(geo(.15,.14,.15),skin);h.position.y=-.74;a.add(h)}
  for(const l of[lL,lR]){const s=new THREE.Mesh(geo(.24,.12,.32),sM(o.hero?0xffffff:0x222222,.5));s.position.set(0,-.7,.04);l.add(s)}
  if(o.hair){const hm2=o.npc?cM(o.hair,.45):new THREE.MeshStandardMaterial({color:o.hair,roughness:.45,emissive:o.hero?0x0a5a68:0,emissiveIntensity:.8});
-  const t=new THREE.Mesh(geo(.58,.2,.58),hm2);t.position.y=.3;const b=new THREE.Mesh(geo(.58,.42,.12),hm2);b.position.set(0,.06,-.26);const s1=new THREE.Mesh(geo(.07,.3,.42),hm2),s2=s1.clone();s1.position.set(-.27,.14,-.04);s2.position.set(.27,.14,-.04);head.add(t,b,s1,s2)}
+  const t=new THREE.Mesh(geo(.58,.2,.58),hm2);t.position.y=.3;const b=new THREE.Mesh(geo(.58,.42,.12),hm2);b.position.set(0,.06,-.26);const s1=new THREE.Mesh(geo(.07,.3,.42),hm2),s2=s1.clone();s1.position.set(-.27,.14,-.04);s2.position.set(.27,.14,-.04);if(window.People){const hr=People.makeHair({style:o.hero?'corto':People.STYLES[(o.hair*7+(o.skin||0))%5],hair_col:'#'+new THREE.Color(o.hair).getHexString(),hair_len:o.hero?.45:.35+((o.hair>>3)%7)/12,seed:o.hair+(o.skin||0)});hr.scale.setScalar(1.2);head.add(hr)}else head.add(t,b,s1,s2)}
  g.add(body,head,aL,aR,lL,lR);
  if(o.hero){const st=stdM(0xd4141c,.5);for(const s of[-1,1]){const a=new THREE.Mesh(geo(.02,.66,.18),st);a.position.set(s*.09,-.34,0);(s<0?aL:aR).add(a);const l=new THREE.Mesh(geo(.02,.74,.23),st);l.position.set(s*.12,-.38,0);(s<0?lL:lR).add(l);const b=new THREE.Mesh(geo(.03,.75,.29),st);b.position.set(s*.25,1.125,0);g.add(b)}
   const ch=new THREE.Mesh(new THREE.TorusGeometry(.2,.028,8,28),goldM);ch.rotation.x=Math.PI/2.4;ch.position.set(0,1.42,.02);const ch2=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,8,28),goldM);ch2.rotation.x=Math.PI/2.1;ch2.position.set(0,1.38,.04);
@@ -530,7 +530,7 @@ function update(dt,raw){time+=dt;idle+=raw;cutCD=Math.max(0,cutCD-raw);
   if(r<.15&&!c('wither'))spawn('wither',hx+rnd(-30,30),hz+rnd(-30,30));else if(r<.28&&!c('dragon'))spawn('dragon',hx,hz);else if(r<.45)for(let i=0;i<5;i++)spawn('meteor',hx+rnd(-50,50),hz+rnd(-50,50));
   else if(r<.57&&c('creeper')<8)for(let i=0;i<5;i++)spawn('creeper',hx+rnd(-45,45),hz+rnd(-45,45));else if(r<.66&&c('heli')<3)spawn('heli',hx,hz);else if(r<.75&&c('zombie')<12)spawn('zombie',hx+rnd(-35,35),hz+rnd(-35,35));
   else if(r<.84)for(let i=0;i<3;i++)spawn('bolt',hx+rnd(-40,40),0,hz+rnd(-40,40));else if(r<.88)spawn('herobrine',hx+Math.sin(hero.rot)*25,hz+Math.cos(hero.rot)*25);else if(r<.91)cheat('nuke');else if(r<.94)cheat('fuego');else heat+=30}}
- night+=(nightT-night)*Math.min(1,dt*.8);skyU.nt.value=night;sun.intensity=2.1-1.75*night;sun.color.setHex(night>.5?0x6070ff:0xffb878);hemi.intensity=.32-.14*night;fogC.setHex(0xc4587c).lerp(new THREE.Color(0x0a0618),night);scene.fog.color.copy(fogC);variants[0].emissiveIntensity=variants[1].emissiveIntensity=1.7+1.2*night;
+ night+=(nightT-night)*Math.min(1,dt*.8);skyU.nt.value=night;sun.intensity=2.1-1.1*night;sun.color.setHex(night>.5?0x8aa0ff:0xffb878);hemi.intensity=.32+.3*night;fogC.setHex(0xc4587c).lerp(new THREE.Color(0x1c1440),night);scene.fog.color.copy(fogC);variants[0].emissiveIntensity=variants[1].emissiveIntensity=1.7+1.2*night;
  sun.position.set(hero.x+sunDir.x*150,sunDir.y*150,hero.z+sunDir.z*150);sun.target.position.set(hero.x,0,hero.z);ground.position.set(Math.round(hero.x/6)*6,0,Math.round(hero.z/6)*6);far.position.x=hero.x;far.position.z=hero.z;
  flashL.intensity*=.85;flashA*=.9;
  for(const v of dirty)meshes[v].instanceMatrix.needsUpdate=true;dirty.clear();

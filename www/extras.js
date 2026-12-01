@@ -63,9 +63,7 @@ const THEMES={
   pal:['#ffffff','#f0e0c8','#e8d0b0','#ffffff','#f8e8d0','#e0c8a8','#ffffff','#f0d8b8','#e8e0d0'],gr:[1.15,1,.8],leaf:0x5a8a30,w0:'#ffd070',w1:'#a0d0ff',h:(i,j)=>hsx(i>>1,(j>>1)+4)<.15?0:1+Math.floor(Math.pow(hsx(i>>1,j>>1),2)*3+dist18(i,j)*6),night:0},
  bloques:{n:'Bloques (verde)',d:'Mundo de cubos: pasto, piedra y madera. Rompe y pon bloques.',hor:[.72,.86,1],mid:[.42,.67,1],top:[.2,.42,.92],fog:0xbcdcff,fd:.0075,sun:0xffffff,sunI:2.6,hem:0xcfe8ff,hemI:.55,
   tex:['planks','stone','brick'],pal:['#ffffff','#f0f0f0','#e8e8e8','#6b8e3a','#9a9a9a','#a0703a','#4f8a2f','#b0b0b0','#7a5a30'],gr:[.75,1.3,.6],leaf:0x3d9a3a,w0:'#ffe9a0',w1:'#cfe8ff',h:(i,j)=>1+Math.floor(hsx(i>>1,(j>>1)+2)*3+(hsx(i,j)<.06?5:0)),night:0},
- vision:{n:'El Velo (psicodélico)',d:'Colores imposibles, geometría viva y entidades.',hor:[1,.2,.9],mid:[.1,.9,.8],top:[.4,.05,.9],fog:0xb040ff,fd:.009,sun:0xff80ff,sunI:2.2,hem:0x80ffe0,hemI:.6,
-  pal:['#ff2fd0','#2ffff0','#a0ff2f','#ffb02f','#7a2fff','#ff2f5a','#2f8bff','#f0ff2f','#ff7af0'],gr:[1.2,.5,1.4],leaf:0xff2fd0,w0:'#fff02f',w1:'#2ffff0',h:(i,j)=>2+Math.floor(Math.pow(hsx(i>>1,j>>1),1.1)*9+dist18(i,j)*5),night:0},
- noche:{n:'Calle Nocturna',d:'Asfalto mojado y luces. Ideal para carreras.',hor:[.1,.06,.2],mid:[.04,.03,.12],top:[.01,.01,.04],fog:0x0a0618,fd:.012,sun:0x6070ff,sunI:.6,hem:0x4050c0,hemI:.25,
+ noche:{n:'Calle Nocturna',d:'Asfalto mojado y luces. Ideal para carreras.',hor:[.22,.16,.42],mid:[.1,.09,.3],top:[.03,.04,.14],fog:0x1c1440,fd:.008,sun:0x8aa0ff,sunI:1.2,hem:0x6a80e0,hemI:.55,
   pal:['#556070','#3a4a6a','#6a5a7a','#4a5a5a','#7a6a8a','#5a6a8a','#3a5a6a','#8a7a9a','#4a4a6a'],gr:[.8,.85,1.1],leaf:0x1a5a3a,w0:'#ffd070',w1:'#60d0ff',h:(i,j)=>3+Math.floor(Math.pow(hsx(i>>1,j>>1),1.3)*8+dist18(i,j)*5),night:1}};
 const ZN=['Centro','Playa Neón','Barrio Verde','Campo'],zoneAt=(i,j)=>{const a=Math.floor(i/28),b=Math.floor(j/28);if(a===0&&b===0)return 1;const r=hsx(a*1.7,b*2.3+9);return r<.2?3:r<.45?2:r<.7?0:1};
 /* texturas pixel-art estilo bloques (generadas, libres) */
@@ -342,7 +340,7 @@ function mkGod(){const g=new THREE.Group(),m1=new THREE.MeshBasicMaterial({color
  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3,0),m1),new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),m2));
  for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(4.2+i*.8,.08,6,40),m1);r.rotation.set(i*1.05,i*.7,0);g.add(r)}
  const e=new THREE.Mesh(new THREE.SphereGeometry(.7,12,8),m3);e.scale.z=.5;g.add(e);g.mats=[m1,m2];scene.add(g);return g}
-function startTrip(pay){if(trip)return;trip={t:0,dur:50,pay:pay||0,gods:[mkGod(),mkGod(),mkGod(),mkGod()]};say('✦ EL VELO',2);TRIPL.forEach((l,i)=>later(2+i*8,()=>{if(trip)radio(l,6)}))}
+function startTrip(pay){if(pay){score+=pay;say("+$"+pay.toLocaleString(),2)}return;/* el viaje psicodelico fue retirado a peticion del usuario */trip={t:0,dur:50,pay:pay||0,gods:[mkGod(),mkGod(),mkGod(),mkGod()]};say('✦ EL VELO',2);TRIPL.forEach((l,i)=>later(2+i*8,()=>{if(trip)radio(l,6)}))}
 function endTrip(){if(!trip)return;for(const g of trip.gods)scene.remove(g);const p=trip.pay;trip=null;if(p){score+=p;say('✦ VISIÓN +$'+p.toLocaleString(),3)}}
 function updTrip(dt){const tg=trip?Math.min(1,trip.t/4,(trip.dur-trip.t)/4):0;psyV+=(tg-psyV)*Math.min(1,dt*3);
  if(trip){trip.t+=dt;trip.gods.forEach((g,i)=>{const a=trip.t*.25+i*1.57,r=26+Math.sin(trip.t*.7+i)*5;g.position.set(hero.x+Math.cos(a)*r,13+Math.sin(trip.t+i*2)*4,hero.z+Math.sin(a)*r);g.rotation.y+=dt*.8;g.rotation.x+=dt*.5;g.scale.setScalar(1+Math.sin(trip.t*2+i)*.25);g.mats[0].color.setHSL((trip.t*.2+i*.25)%1,1,.6);g.mats[1].color.setHSL((trip.t*.3+i*.25+.5)%1,1,.55)});
@@ -439,7 +437,7 @@ update=function(dt,raw){
   gangCD-=raw;if(z===2&&!ev&&!mis&&!race&&!trip&&gangCD<=0&&(gmode==='libre'||gmode==='caos')&&!veh)gangWar()}
  updTrip(raw);updShots(d);if(!au){updBeacons(d);updMission(d);updRace(d);updWaves(d);updStory(raw);updEvents(raw)}updCall(raw);
  // tema: luz, niebla y cielo
- sun.color.setHex(night>.5?0x6070ff:TH.sun);sun.intensity=TH.sunI-(TH.sunI-.35)*night;hemi.color.setHex(TH.hem);hemi.intensity=TH.hemI+.3-.2*night;fogC.setHex(TH.fog).lerp(new THREE.Color(0x0a0618),night);scene.fog.color.copy(fogC);scene.fog.density=TH.fogD;
+ sun.color.setHex(night>.5?0x8aa0ff:TH.sun);sun.intensity=TH.sunI-(TH.sunI-1.0)*night;hemi.color.setHex(TH.hem);hemi.intensity=TH.hemI+.3+.2*night;R.toneMappingExposure=(SAFE?1.55:1.1)+.5*night;fogC.setHex(TH.fog).lerp(new THREE.Color(0x1c1440),night);scene.fog.color.copy(fogC);scene.fog.density=TH.fogD;
  xp.uniforms.bt.value=bt.v;xp.uniforms.nit.value+=(((veh&&veh.nitOn)?1:0)-xp.uniforms.nit.value)*Math.min(1,raw*5);xp.uniforms.t.value=time%10;
  // IA de NPC: frases nuevas
  if(Math.floor(time/4)!==Math.floor((time-d)/4))aiFeed();
