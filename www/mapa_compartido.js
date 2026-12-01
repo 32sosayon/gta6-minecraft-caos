@@ -32,7 +32,7 @@
     return err;
   }
   async function cargar(url) { const r = await fetch(url); if (!r.ok) throw new Error('mapa_compartido: HTTP ' + r.status); const m = await r.json(); const e = validar(m); if (e.length) throw new Error(e.join('; ')); return m; }
-  function cargarArchivo(ruta) { const m = JSON.parse(require('fs').readFileSync(ruta, 'utf8')); const e = validar(m); if (e.length) throw new Error(e.join('; ')); return m; }
+  function cargarArchivo(ruta) { const m = JSON.parse(globalThis.process.getBuiltinModule('fs').readFileSync(ruta, 'utf8')); const e = validar(m); if (e.length) throw new Error(e.join('; ')); return m; }
   function selftest(ruta, nombre) {
     const m = cargarArchivo(ruta), r = resumen(m);
     console.log('[mapa_compartido][' + (nombre || 'js') + '] ' + JSON.stringify(r));

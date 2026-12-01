@@ -200,7 +200,13 @@ let trip=null,taud=null;const glc=$('gl');
 const TLINES=[[1,'Respira.'],[6,'El velo se abre...'],[12,'Cae. No tengas miedo.'],[19,'No estás solo.'],[25,'Todo es uno.'],[31,'Tú eres el sueño.'],[38,'Vuelves...']];
 function tripAudio(){const a=ac();if(!a)return null;const g=a.createGain();g.gain.value=0;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=500;f.connect(g);g.connect(a.destination);const os=[55,55.8,110,164.8].map((fr,i)=>{const o=a.createOscillator();o.type=i<2?'sawtooth':'sine';o.frequency.value=fr;o.connect(f);o.start();return o});
  const l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.5;lg.gain.value=.012;l.connect(lg);lg.connect(g.gain);l.start();return{g,f,os,l}}
-function startTrip(){return;/* viaje psicodelico retirado */trip={t:0,dur:44,li:0};tc.style.display='block';tt.style.display='block';S.st.trips++;taud=tripAudio();speak('Respira. Deja que el velo se abra.',{force:true,v:0,p:.5,r:.7});say('🌀 EL VELO',2)}
+function startTrip(){
+ const worlds=['costa','cubos','sombra','bahia'];
+ const next=worlds[(worlds.indexOf(X.SAVE.theme)+1)%worlds.length];
+ X.applyTheme(next);
+ S.st.trips++;
+ say('Destino: '+X.THEMES[next].n,2.5);
+}
 function endTrip(){trip=null;tc.style.display='none';tt.style.display='none';glc.style.filter='';glc.style.transform='';if(taud){const a=ac();taud.g.gain.setTargetAtTime(0,a.currentTime,.4);setTimeout(()=>{try{taud.os.forEach(o=>o.stop());taud.l.stop()}catch(e){}},1500);taud=null}
  const pay=ri(8000,15000);score+=pay;heat=Math.max(0,heat-30);say('✨ Volviste del Velo · +$'+pay.toLocaleString(),3);speak('Has vuelto. Nada volverá a ser igual.',{force:true,v:0,p:.55,r:.7})}
 function drawTrip(dt){const t=trip.t,W=480,H=270,ph=t<8?t/8:t>trip.dur-6?(trip.dur-t)/6:1,x=tx;

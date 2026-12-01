@@ -290,6 +290,16 @@ function carve(x,y,z,r){let rem=0;const i0=cellOf(x-r),i1=cellOf(x+r),j0=cellOf(
  for(const t of trees)if(t.visible&&Math.hypot(t.position.x-x,t.position.z-z)<r+2){for(let q=0;q<8;q++)debris(t.position.x+rnd(-1,1),rnd(2,6),t.position.z+rnd(-1,1),_c.set(0x3d9a3a),rnd(.5,1),rnd(-6,6),rnd(3,9),rnd(-6,6));t.visible=false;treeGone.add(t.userData.key);blaze(t.position.x,.5,t.position.z,rnd(6,14),2.5)}
  if(rem){score+=rem*100;heat+=rem*.5}if(y-r<3)crater(x,z,r*.9)}
 function trig(x,y,z,power){if(!crashCamOn||cut||cutCD>0)return;const d=Math.hypot(x-hero.x,z-hero.z);if(d>90)return;if(!isAuto()&&Math.random()>.6)return;cut={x,y,z,t:0,dur:2.9,type:ri(0,2),a:rnd(0,6.28)};cutCD=0}
+function raidShot(kind, origin, centerX, centerZ, travel, color) {
+  let x = centerX + rnd(-25,25), z = centerZ + rnd(-25,25);
+  let height = topAt(x,z);
+  for (let i=0; i<7; i++) {
+    const nextX = centerX + rnd(-32,32), nextZ = centerZ + rnd(-32,32);
+    const roof = topAt(nextX,nextZ);
+    if (roof > height) { x=nextX; z=nextZ; height=roof; }
+  }
+  fireProj(kind,origin,x,Math.max(0,height-1),z,travel,12,'f',color);
+}
 function boom(x,y,z,r,team){shake=Math.min(2,shake+r*.09);flashA=Math.min(.3,flashA+r*.012);flashL.position.set(x,y+3,z);flashL.intensity=r*3;snd(r);
  carve(x,y,z,r);if(r>=4)fireball(x,y+1,z,r);if(r>=7)trig(x,y,z,r);
  const n=Math.min(150,24+r*7);for(let i=0;i<n;i++){const a=rnd(0,6.28),e=rnd(-.3,1),s=rnd(.3,1)*r*1.2;fire(x,y+rnd(0,2),z,Math.cos(a)*s,e*s*1.3+3,Math.sin(a)*s,rnd(.6,1.6),rnd(r*.5,r*1.2))}
@@ -478,13 +488,13 @@ function updFoes(dt){const hx=hero.x,hz=hero.z;for(let n=foes.length-1;n>=0;n--)
   case'heli':{f.a+=dt*.5;f.x+=(hx+Math.cos(f.a)*28-f.x)*dt*1.2;f.z+=(hz+Math.sin(f.a)*28-f.z)*dt*1.2;f.g.position.set(f.x,f.y+Math.sin(time*2),f.z);f.g.rotation.y=Math.atan2(hx-f.x,hz-f.z);f.rot.rotation.y+=dt*40;
    f.cd-=dt;if(f.cd<=0){f.cd=.8;fireProj('bullet',V3(f.x,f.y,f.z),hx+rnd(-10,10),0,hz+rnd(-10,10),.9,5,'f',0xffee66)}break}
   case'wither':{const dx=hx-f.x,dz=hz-f.z,d=Math.hypot(dx,dz)||1;if(d>34){f.x+=dx/d*8*dt;f.z+=dz/d*8*dt}f.y=24+Math.sin(time*1.5)*2;f.g.position.set(f.x,f.y,f.z);f.g.rotation.y=Math.atan2(dx,dz);
-   f.cd-=dt;if(f.cd<=0){f.cd=f.hp<f.mx/2?.8:1.3;for(const s of f.hp<f.mx/2?[-1,0,1]:[0])fireProj('skull',V3(f.x+s*8,f.y+10,f.z),hx+rnd(-18,18),0,hz+rnd(-18,18),1.5,8,'f',0x5a8aff)}break}
+   f.cd-=dt;if(f.cd<=0){f.cd=f.hp<f.mx/2?.8:1.3;for(const s of f.hp<f.mx/2?[-1,0,1]:[0])raidShot('skull',V3(f.x+s*8,f.y+10,f.z),hx,hz,1.5,0x5a8aff)}break}
   case'dragon':{f.a+=dt*.55;f.cx+=(hx-f.cx)*dt*.35;f.cz+=(hz-f.cz)*dt*.35;const pos=a=>({x:f.cx+Math.cos(a)*48,y:26+11*Math.sin(a*1.3),z:f.cz+Math.sin(a)*42});
    const hd=pos(f.a);f.x=hd.x;f.y=hd.y;f.z=hd.z;f.segs.forEach((s,i)=>{const p=pos(f.a-i*.075);s.position.set(p.x,p.y,p.z);s.userData.p=p});
    f.segs.forEach((s,i)=>{const nx=i===0?pos(f.a+.05):f.segs[i-1].userData.p;s.lookAt(nx.x,nx.y,nx.z)});
    const fl=Math.sin(time*5)*.7;for(const[w,s]of f.wings)w.rotation.z=s*fl;
    f.cc-=dt;if(f.y<17&&f.cc<=0&&topAt(f.x,f.z)>0){f.cc=.25;carve(f.x,f.y-4,f.z,9);for(let i=0;i<14;i++)fire(f.x,f.y,f.z,rnd(-6,6),rnd(-8,0),rnd(-6,6),1,2,1)}
-   f.cd-=dt;if(f.cd<=0){f.cd=3.2;say('¡ALIENTO DE DRAGÓN!',1.1);for(let i=0;i<3;i++)fireProj('dfire',V3(f.x,f.y,f.z),hx+rnd(-20,20),0,hz+rnd(-20,20),1.4,8,'f',0xc050ff)}break}}}}
+   f.cd-=dt;if(f.cd<=0){f.cd=3.2;say('¡ALIENTO DE DRAGÓN!',1.1);for(let i=0;i<3;i++)raidShot('dfire',V3(f.x,f.y,f.z),hx,hz,1.4,0xc050ff)}break}}}}
 /* ================= cámara ================= */
 function updCam(dt,raw){const o=hero,auto=isAuto(),head=V3(o.x,o.y+(veh?1.9:1.65),o.z);
  if(cut){cut.t+=raw;const c=cut,E=V3(c.x,c.y+2,c.z);wpn.visible=false;
@@ -607,9 +617,9 @@ resize();rebuild(cellOf(hero.x),cellOf(hero.z));
 for(let i=0;i<(mobile?10:22);i++)spawnTraffic();
 for(let i=0;i<(mobile?35:70);i++){const p=freeSpot(10,90);if(p)spawnNpc(p[0],p[1])}
 window.__step=(n,dt=1/30)=>{for(let i=0;i<n;i++)update(dt*tscale,dt);hud(dt);draw()};
-window.__dbg={hero,cheat,spawn,foes,cars,enterCar,get veh(){return veh}};
+window.__dbg={hero,cheat,spawn,foes,cars,enterCar,boom,npcs,npcSay,topAt,say,get score(){return score},set score(v){score=v},get heat(){return heat},set heat(v){heat=v},get veh(){return veh}};
 requestAnimationFrame(frame);
-</script><script src="extras.js"></script><script src="vida.js"></script><script src="caos2.js"></script><script src="cine.js"></script><script src="diag.js"></script><script src="eventos.js"></script><script src="mapas.js"></script><script src="mezcla.js"></script><script src="huevo.js"></script><script src="tactil.js"></script><script src="rendimiento.js"></script>
+</script><script src="extras.js"></script><script src="vida.js"></script><script src="caos2.js"></script><script src="cine.js"></script><script src="diag.js"></script><script src="eventos.js"></script><script src="mapas.js"></script><script src="mezcla.js"></script><script src="huevo.js"></script><script src="tactil.js"></script><script src="rendimiento.js"></script><script src="fusion.js"></script><script src="interiores.js"></script>
 <div id="splash" onclick="this.remove()" style="position:fixed;inset:0;z-index:200;background:#14062e center/contain no-repeat url(img/canal-banner.png);transition:opacity .8s"></div><script>setTimeout(()=>{const e=document.getElementById("splash");if(e){e.style.opacity=0;setTimeout(()=>e.remove(),900)}},3500)</script>
 <div id="redes" style="position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:99;font:bold 13px Arial,sans-serif;background:rgba(0,0,0,.55);padding:5px 12px;border-radius:14px;white-space:nowrap">
 <a href="https://www.youtube.com/@32sosayon" target="_blank" rel="noopener" style="color:#ff4d4d;text-decoration:none">▶ YouTube @32sosayon</a>

@@ -15,7 +15,7 @@
   function rng32(seed) { let a = (seed >>> 0) || 1; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const dark = (c, a) => new THREE.Color(c.r * (1 - a), c.g * (1 - a), c.b * (1 - a));
   const light = (c, a) => new THREE.Color(c.r + (1 - c.r) * a, c.g + (1 - c.g) * a, c.b + (1 - c.b) * a);
-  const tex = (cv, rep) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); if (THREE.sRGBEncoding && 'encoding' in t) t.encoding = THREE.sRGBEncoding; return t; };
+  const tex = (cv, rep) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; else if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding; return t; };
 
   function randomSpec(r) {
     const R = r || Math.random, pick = a => a[Math.floor(R() * a.length)];
@@ -45,7 +45,7 @@
     x.putImageData(id, 0, 0); y.putImageData(bd, 0, 0);
     x.fillStyle = 'rgba(120,60,40,.35)'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(r() * S, r() * S, .7 + r() * .8, 0, TAU); x.fill(); } // pecas
     const m = new THREE.MeshStandardMaterial({ map: tex(a, 1), bumpMap: tex(b, 1), bumpScale: 0.12, roughness: .62, metalness: 0 });
-    if (m.bumpMap) m.bumpMap.encoding = THREE.LinearEncoding || m.bumpMap.encoding;
+    if (m.bumpMap && THREE.NoColorSpace) m.bumpMap.colorSpace = THREE.NoColorSpace;
     return skinCache[hex] = m;
   }
   function clothMaterial(hex) {
