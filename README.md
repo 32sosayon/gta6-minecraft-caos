@@ -16,5 +16,14 @@ Descarga el APK directo desde el repo: [apk/caos.apk](apk/caos.apk) (botón *Dow
 ## Jugar en PC
 Doble clic en `jugar.bat`.
 
-## Linux
-Con Node.js instalado, ejecuta `sh jugar.sh` y abre <http://127.0.0.1:8080>.
+## Jugar en Linux
+
+Necesitas Node.js y un navegador con WebGL. No hace falta instalar npm ni Android Studio para ejecutar los archivos web incluidos.
+
+```sh
+sh jugar.sh --check       # comprueba los archivos y la sintaxis del servidor
+sh jugar.sh               # abre http://127.0.0.1:8080 en el navegador
+PORT=8090 sh jugar.sh     # otro puerto, si 8080 está en uso
+```
+
+El servidor solo escucha en este equipo y conserva las grabaciones en `videos/`. Ejecuta el proyecto desde una carpeta con permiso de escritura si vas a grabar. Detén el servidor con Ctrl+C. No abras `www/index.html` por `file://`: el juego usa peticiones HTTP.
