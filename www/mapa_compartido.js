@@ -21,14 +21,24 @@
   function huella(m) { const r = resumen(m); return Object.keys(r).sort().map(k => k + '=' + r[k]).join(';'); }
   function validar(m) {
     const err = [];
-    if (m.esquema !== 'mapa_compartido/1') err.push('esquema desconocido: ' + m.esquema);
-    const c = m.distritos && m.distritos.costa_violeta;
-    if (!c) { err.push('falta costa_violeta'); return err; }
+    if (!m || typeof m !== 'object' || m.esquema !== 'mapa_compartido/1') return ['esquema desconocido'];
+    const c = m.distritos?.costa_violeta, i = m.distritos?.ciudad_infinita, t = m.temas_cuadricula;
+    if (!c || !i || !t || typeof t !== 'object' || Array.isArray(t)) return ['faltan los distritos o los temas'];
+    const keys = ['calles', 'aceras', 'manzanas', 'edificios', 'tiendas', 'banco', 'palmeras', 'farolas', 'portales', 'zonas'];
+    if (keys.some(k => !Array.isArray(c[k])) || !Array.isArray(i.portales) || !Array.isArray(i.muestra_hash) ||
+        ['carrera','bucle','entregas'].some(k => !Array.isArray(c.rutas?.[k])) ||
+        Object.values(t).some(g => !Array.isArray(g?.alturas) || g.alturas.some(row => !Array.isArray(row))))
+      return ['faltan listas del mapa'];
+    if (c.edificios.some(e => !e || typeof e.id !== 'string' ||
+        ['x','z','w','d','alto'].some(k => !Number.isFinite(e[k])) || e.w <= 0 || e.d <= 0 || e.alto <= 0))
+      return ['hay edificios inválidos'];
+    if (c.tiendas.some(e => !e || typeof e !== 'object') || c.banco.some(e => !e || typeof e !== 'object') ||
+        c.manzanas.some(e => !Array.isArray(e?.edificios))) return ['hay referencias a edificios inválidas'];
     const ids = new Set(c.edificios.map(e => e.id));
     for (const t of c.tiendas) if (!ids.has(t.edificio)) err.push('tienda sin edificio: ' + t.id);
     for (const b of c.banco) if (!ids.has(b.edificio)) err.push('banco sin edificio: ' + b.id);
     for (const mz of c.manzanas) for (const e of mz.edificios) if (!ids.has(e)) err.push('manzana con edificio inexistente: ' + e);
-    if (!c.spawns || !c.spawns.jugador) err.push('falta spawn jugador');
+    if (!Array.isArray(c.spawns?.jugador) || c.spawns.jugador.length !== 3 || c.spawns.jugador.some(x => !Number.isFinite(x))) err.push('falta spawn jugador');
     return err;
   }
   async function cargar(url) { const r = await fetch(url); if (!r.ok) throw new Error('mapa_compartido: HTTP ' + r.status); const m = await r.json(); const e = validar(m); if (e.length) throw new Error(e.join('; ')); return m; }

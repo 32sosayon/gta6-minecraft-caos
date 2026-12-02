@@ -77,7 +77,15 @@ X.THEMES.costa={n:'Costa Violeta (mapa compartido)',d:'El mismo distrito que en 
   h:(i,j)=>{const c=SH.cells.get(i+','+j);return c?c.h:0},col:(i,j)=>{const c=SH.cells.get(i+','+j);return c?c.col:null},
   tree:(i,j,h)=>h===0&&SH.data&&i>=1&&i<=2&&((j%4)+4)%4===1};
 X.mapaCompartido=SH;
-fetch('mapa_compartido.json').then(r=>r.json()).then(d=>{SH.data=d;shIndex();console.log('[mapa_compartido][gta6] '+JSON.stringify(window.MapaCompartido?MapaCompartido.resumen(d):{}));if(X.SAVE.theme==='costa')onTheme()}).catch(e=>{SH.err=String(e);console.warn('[mapa_compartido] no se pudo cargar',e)});
+window.MapaCompartido.cargar('mapa_compartido.json').then(d=>{
+  SH.data=d;shIndex();
+  console.log('[mapa_compartido][gta6] '+JSON.stringify(window.MapaCompartido.resumen(d)));
+  if(X.SAVE.theme==='costa')onTheme();
+}).catch(e=>{
+  SH.err=String(e);SH.data=null;SH.cells.clear();delete X.THEMES.costa;
+  if(X.SAVE.theme==='costa'){X.applyTheme('bahia');onTheme()}
+  console.warn('[mapa_compartido] Costa Violeta no disponible, sigue disponible Bahía Neón',e);
+});
 for(const k in X.THEMES){const t=X.THEMES[k];if(t.fogD===undefined)t.fogD=t.fd}
 /* ---------- reconstrucción con reglas por mapa ---------- */
 const cur=()=>X.THEMES[X.SAVE.theme]||{};const _cc=new THREE.Color();
