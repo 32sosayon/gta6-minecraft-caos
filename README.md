@@ -18,3 +18,9 @@ Doble clic en `jugar.bat`.
 
 ## Linux
 Con Node.js instalado, ejecuta `sh jugar.sh` y abre <http://127.0.0.1:8080>.
+
+### Relevo Voxel
+
+![Portada original del reto Relevo Voxel, no es una captura](docs/relevo-voxel.svg)
+
+En la ciudad 3D, baja del auto y pulsa **F8** o **Relevo Voxel**. La ruta solo se genera en un tramo plano y despejado. Salva las tres balizas en orden y antes de que se agote el pulso, a pie, para ganar $300 en la partida. **F8** vuelve a cancelar. El reto no cambia tus mods ni escribe en el guardado.
