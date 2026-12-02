@@ -15,3 +15,6 @@ Descarga el APK directo desde el repo: [apk/caos.apk](apk/caos.apk) (botón *Dow
 
 ## Jugar en PC
 Doble clic en `jugar.bat`.
+
+## Linux
+Con Node.js instalado, ejecuta `sh jugar.sh` y abre <http://127.0.0.1:8080>.
