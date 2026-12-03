@@ -25,7 +25,7 @@ jobs:
         run: |
           rm -rf www && cp -r v1/www www
           sed -i 's/com.caos.gta6minecraft/com.caos.gta6minecraft.v1/; s/GTA VI x Minecraft/GTA VI x Minecraft 2D/' capacitor.config.json
-      - run: npm install
+      - run: npm ci
       - run: npx cap add android
       - name: Horizontal y pantalla completa
         run: |
