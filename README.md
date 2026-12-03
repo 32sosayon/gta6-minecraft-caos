@@ -15,3 +15,7 @@ Descarga el APK directo desde el repo: [apk/caos.apk](apk/caos.apk) (botón *Dow
 
 ## Jugar en PC
 Doble clic en `jugar.bat`.
+
+![GTA6 Minecraft CAOS](promo.svg)
+
+El código JavaScript se valida automáticamente en cada push y pull request.
